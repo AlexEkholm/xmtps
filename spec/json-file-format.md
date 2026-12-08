@@ -716,13 +716,13 @@ wvs  9303  483    0   0.0000    +0.00006    +0.00040    +0.00089    +0.00023    
 | `period_avg` | float | s | m0 / m1, 1 decimal. |
 | `period_zero` | float | s | √(m0 / m2), 1 decimal. |
 
-Processing (`Wave.PostProcess`, defaults `freq_min` 0.0625 Hz, interpolation on, 3-point rolling average):
+Processing (`Wave.PostProcess`, defaults `freq_min` 0.0625 Hz, interpolation on, no rolling average):
 
 1. Copy the received spectra to the `raw_` attributes.
 2. Interpolate the six acceleration spectra onto `freq` (values outside the received band become 0).
 3. Weight every spectrum by 0 where `Szz_g` < 0.0005 g²/Hz (noise-floor mask) and by the low-frequency taper: 0 below f0, (1 − cos(π (f − f0) / w)) / 2 from f0 to f0 + w, 1 above, with f0 = 0.01951 Hz and w = 0.10156 Hz (WIMS user manual rev. 3.26, since build 3457 of 2026-11-25; [0.01442, 0.10856] Hz in build 3456, [0.01631, 0.10590] Hz in build 3455, [0.01780, 0.10254] Hz in builds 3450 to 3454, [0.01817, 0.10202] Hz on 2026-11-23, [0.01866, 0.10105] Hz from 2026-11-20, [0.02622, 0.08951] Hz before). The `_g` attributes keep the unweighted values.
 4. Displacement spectrum = weight × g² / (2πf)⁴ × acceleration spectrum, with g = 9.80665 m/s².
-5. Smooth the six displacement spectra with a centered 3-point moving average.
+5. No smoothing since 2026-12-08 (`rolling_average` 1); before, the six displacement spectra were smoothed with a centered 3-point moving average.
 6. Quality-check the spectra of steps 3 to 5, all tests before any rejection (`qc_reasons`, `qc_flag`; table below), and reject the spectra flagged `bad` or `probably bad` (`FloatClasses.WAVE_QC_REJECT`, since 2026-11-20; before, `bad` only) (set all six displacement spectra to `NaN`).
 7. a0 = Szz / π; a1 = Qzx / √(Szz (Sxx + Syy)); b1 = Qzy / √(Szz (Sxx + Syy)); a2 = (Sxx − Syy) / (Sxx + Syy); b2 = 2 Cxy / (Sxx + Syy); θ1 = atan2(a1, b1); θ2 = atan2(b2, −a2) / 2, flipped by 180° if it points away from θ1; both `NaN` where `r1` is `NaN` (bins without a direction).
 8. If m0 > 0: compute `swh` and the periods; `mwd` is the mean of `theta1` weighted by √Szz over `freq_min` to 0.6 Hz (bins with `r1` `NaN` are skipped; `NaN` if no bin has a direction). The declination at the dive's surface fix is added when available. If m0 ≤ 0: the displacement spectra, coefficients, moments and statistics are `NaN`, the angles `NaN` (0 before 2026-11-20), and no declination is applied; spectra not already rejected are flagged `no_energy` (`probably bad`). Spectra flagged `no_horizontal` get `mwd`, `theta1` and `theta2` `NaN` (`atan2(0, 0)` would give 0°, magnetic north).

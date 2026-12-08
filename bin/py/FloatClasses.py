@@ -1589,7 +1589,7 @@ class Wave:
         self.qc_flag        = 'good'            # Quality level (WAVE_QC_LEVELS)
         self.qc_reasons     = []                # Reason codes (WAVE_QC_REASONS)
 
-    def PostProcess(self, freq_min: float = 0.0625, interpolate = True, rolling_average: int = 3,
+    def PostProcess(self, freq_min: float = 0.0625, interpolate = True, rolling_average: int = 1,
                     lat: float = np.nan, lon: float = np.nan, dt_epoch: float = None,
                     manual_flag: str = None):
         """Compute displacement spectra, directional coefficients and wave statistics.
@@ -1606,7 +1606,8 @@ class Wave:
            spectra (the _g attributes) are kept as received (interpolated).
         4. Convert to displacement spectra in m^2/Hz by multiplying by g^2 / (2 pi f)^4 and
            compute the deep-water wavenumber (2 pi f)^2 / g in rad/m.
-        5. Smooth the displacement spectra with a rolling_average-point RollingAverage.
+        5. If rolling_average > 1, smooth the displacement spectra with a rolling_average-point
+           RollingAverage (default 1, no smoothing, since 2026-12-08; 3 before).
         6. Quality-check the spectra (qc_reasons, all tests on the spectra of steps 3 to 5, before
            any rejection; qc_flag the worst level among the reasons, see WAVE_QC_REASONS):
            lf_accel (bad) if any acceleration auto-spectrum exceeds 0.09 g^2/Hz at or below
@@ -1642,7 +1643,7 @@ class Wave:
         Args:
             freq_min: lowest frequency, in Hz, used for the 300 m^2/Hz check and for mwd.
             interpolate: if True, interpolate the spectra onto the fixed frequency grid.
-            rolling_average: rolling average window, in bins; 1 or less for none.
+            rolling_average: rolling average window, in bins; 1 or less for none (default 1).
             lat, lon, dt_epoch: position (decimal degrees) and time (seconds since epoch) of the
                 measurement, for the magnetic declination.
             manual_flag: quality level set by hand for these spectra (manual QC file,

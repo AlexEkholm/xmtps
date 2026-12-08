@@ -3,6 +3,14 @@
 Changes to XMTPS, its Python tools and its documentation, newest first. See
 [README.md](README.md) for how the current version works.
 
+## 2026-12-08
+
+Python tools:
+
+- WIMS spectra no longer smoothed: `Wave.PostProcess` defaults to `rolling_average` 1 (was 3, a
+  centered 3-point moving average of the six displacement spectra before the quality checks). The
+  quality checks and directional coefficients now use the unsmoothed spectra.
+
 ## 2026-11-25
 
 Python tools:
