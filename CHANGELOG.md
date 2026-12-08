@@ -9,7 +9,14 @@ Python tools:
 
 - WIMS spectra no longer smoothed: `Wave.PostProcess` defaults to `rolling_average` 1 (was 3, a
   centered 3-point moving average of the six displacement spectra before the quality checks). The
-  quality checks and directional coefficients now use the unsmoothed spectra.
+  quality checks and directional coefficients now use the unsmoothed spectra. Build 3458; the WIMS
+  floats were reprocessed.
+- WIMS spectra low-frequency correction refitted with the Lowell A-DWSD from the LDL Hurricane Lowell
+  data sets (10.57969/S9NK53, 10.57969/S9S88C, and the DWSBWD drifter), screened, as Erin, by the
+  published LDL wave quality flags 3 to 10 (before, flags 3 and 10 recomputed from ONR_SASCWATCH and
+  flags 4 to 9 not applied), and the build 3458 quality flags: [f0, w] = [0.02864, 0.08942] Hz (was
+  [0.01951, 0.10156] Hz), from 774 Erin NDBC 41047, 805 Erin A-DWSD and 8686 Lowell A-DWSD pairs:
+  RMS 0.042. Build 3459; the WIMS floats were reprocessed.
 
 ## 2026-11-25
 
