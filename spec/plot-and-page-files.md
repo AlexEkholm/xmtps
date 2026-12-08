@@ -394,8 +394,7 @@ Structure:
       <h3 id="pump">Oil Pump</h3> ...
       <h3 id="air">Air Pump</h3> ...
       <h3 id="vac">Case Vacuum</h3> ...
-      <h3 id="gps">GPS</h3> ...
-      <h3 id="sat">Iridium</h3> ...
+      <h3 id="sat">Satcom</h3> ...                    (GPS and Iridium; separate GPS and Iridium subsections until 2026-12-08)
     <h2 id="figs">Figure Files</h2> <table class="figt"> ... </table>
   </div></div>
   <div class="footer"> ... </div>
@@ -408,7 +407,7 @@ The sections come from `FLOAT_PAGE_SECTIONS` (since 2026-11-16; before, each sec
 - **Navigation.** A fixed pane (125 px) with Top, a link per section shown, in page order, the subsections indented (`a.sub`), then Figure Files and Back (`/alamo/`).
 - **Images.** Each shown figure is `<a href="<serial>_<id>.html"><img class="<size class>" src="<serial>_<id>_small.png" title="<title>" alt="<title>"></a>`. Images of class `fig`/`fig2` have `max-width: 50%` (two per row); wide classes `max-width: 100%`. Each row ends with a `<br>`.
 - **Missing data.** A science section whose aggregate has no data and no figure shows "No profile data.", "No descent data.", "No drift data.", "No ascent data." or "No surface data.". Wave Data is shown only with wave data; each engineering subsection only when one of its figures exists, and the Engineering Data heading only when a subsection is shown.
-- **Fallbacks.** Without bathymetry the top group shows `position_geo` in place of `position`; without CNO data the GPS subsection shows `position_all` in place of `satcom_gps_cno`.
+- **Fallbacks.** Without bathymetry the top group shows `position_geo` in place of `position`; without CNO data the Satcom subsection shows `position_all` in place of `satcom_gps_cno`.
 
 Figures shown in each section, in order (rows separated by `/`):
 
@@ -426,8 +425,7 @@ Figures shown in each section, in order (rows separated by `/`):
 | Engineering Data: Oil Pump | `pump_pres`, `pump_power_v_pres` / `pump_volt`, `pump_volt_avg` / `pump_curr`, `pump_curr_avg` / `pump_energy`, `pump_energy_v_max_pres` / `pump_time_sum` / `pump_energy_sum` |
 | Engineering Data: Air Pump | `air_pump_duration` / `air_pump_pres` |
 | Engineering Data: Case Vacuum | `phase_vac` / `pump_vac`, `pump_vac_avg` / `pump_vac_v_time`, `pump_vac_v_pres` |
-| Engineering Data: GPS | `position_gps`, `satcom_gps_cno` (or `position_all`) / `satcom_gps_hdop`, `satcom_gps_nsat` / `satcom_gps_ttf`, `satcom_gps_fix_cep` |
-| Engineering Data: Iridium | `satcom` / `satcom_iridium_fix_cep_avg`, `satcom_sbd_data_size_avg` / `satcom_sbd_count` / `satcom_sbd_data_size` / `satcom_sbd_data_type` |
+| Engineering Data: Satcom | `satcom` / `position_gps`, `satcom_gps_cno` (or `position_all`) / `satcom_gps_hdop`, `satcom_gps_nsat` / `satcom_gps_ttf`, `satcom_gps_fix_cep` / `satcom_iridium_fix_cep_avg`, `satcom_sbd_data_size_avg` / `satcom_sbd_count` / `satcom_sbd_data_size` / `satcom_sbd_data_type` |
 
 Other figures (`profile_dens`, `profile_contour_dens`, `drift_sigma0`, the other wave spectra and waterfalls, `displacement_submerged`, `displacement_surface`) are only in the Figure Files table.
 

@@ -31,6 +31,12 @@ Python tools:
   772 Erin NDBC 41047, 805 Erin A-DWSD and 9165 Lowell A-DWSD pairs: RMS 0.061. Build 3457; the
   WIMS floats were reprocessed.
 
+## 2026-12-08
+
+- Float pages: the GPS and Iridium subsections of Engineering Data are one subsection, Satcom
+  (anchor `#sat`), with the `satcom` plot first, then the GPS plots, then the Iridium plots.
+  The `#gps` anchor is gone.
+
 ## 2026-11-24
 
 Python tools:

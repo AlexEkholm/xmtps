@@ -592,18 +592,16 @@ FLOAT_PAGE_SECTIONS = [
         ['pump_vac', 'pump_vac_avg'],
         ['pump_vac_v_time', 'pump_vac_v_pres'],
         ]),
-    dict(anchor = 'gps', title = 'GPS', level = 3, data = None, show = 'figs', rows = [
+    dict(anchor = 'sat', title = 'Satcom', level = 3, data = None, show = 'figs', rows = [
+        ['satcom'],                                     # GPS and Iridium
         ['position_gps', 'satcom_gps_cno'],
         ['satcom_gps_hdop', 'satcom_gps_nsat'],
         ['satcom_gps_ttf', 'satcom_gps_fix_cep'],
-        ], fallback = {'satcom_gps_cno': 'position_all'}),
-    dict(anchor = 'sat', title = 'Iridium', level = 3, data = None, show = 'figs', rows = [
-        ['satcom'],
         ['satcom_iridium_fix_cep_avg', 'satcom_sbd_data_size_avg'],
         ['satcom_sbd_count'],
         ['satcom_sbd_data_size'],
         ['satcom_sbd_data_type'],
-        ]),
+        ], fallback = {'satcom_gps_cno': 'position_all'}),
     ]
 def PumpCurrentInvalid(curr):
     """Return a boolean Series: pump records whose battery current is unusable (<= 0, >= 100 A or
