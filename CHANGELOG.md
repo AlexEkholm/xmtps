@@ -9,15 +9,18 @@ Python tools:
 
 - WIMS spectra displacement-out-of-range check (`max_disp`): threshold 1000 m^2/Hz (was 300). Every
   spectrum above 300 m^2/Hz is also flagged bad by `lf_accel`, so no spectrum is readmitted; at 1000
-  m^2/Hz the check flags 5 of the 17,198 spectra instead of 68. Build 3461; not deployed.
+  m^2/Hz the check flags 5 of the 17,198 spectra instead of 68.
 - WIMS spectra Hs jump checks (`WaveQcFloat`): `hs_jump` is now `suspect`, for a ratio to the
   neighbours' median Hs outside [1/2.5, 2.5] (was `probably bad`, outside [1/2, 2]); `hs_jump_minor` is
   now `probably good`, for a ratio outside [1/1.65, 1.65] but inside [1/2.5, 2.5] (was `suspect`,
-  inside [1/2, 2]). `hs_jump` spectra are no longer rejected. Not deployed.
+  inside [1/2, 2]). `hs_jump` spectra are no longer rejected.
 - New WIMS spectra check `steep` (suspect) in `Wave.PostProcess`: the mean square slope over Hm0, both
   over 0.04-0.48 Hz, above 0.005 1/m (`WAVE_QC_MSS_HM0_MAX`). In the colocations, two thirds of these
   spectra are off their reference Hm0 by more than a factor of 1.5, mostly reading too high in low seas;
-  95 of the good and probably good spectra of build 3459 exceed it. Not deployed.
+  95 of the good and probably good spectra of build 3459 exceed it. Build 3464; the WIMS floats were reprocessed.
+- WIMS spectra low-frequency correction refitted to the same Erin and Lowell pairs with the build 3464
+  quality flags: [f0, w] = [0.03159, 0.08485] Hz (was [0.02864, 0.08942] Hz), RMS 0.039, from 788 Erin
+  NDBC 41047, 812 Erin A-DWSD and 8750 Lowell A-DWSD pairs. Build 3465; the WIMS floats were reprocessed.
 
 ## 2026-12-08
 
