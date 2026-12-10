@@ -1183,7 +1183,7 @@ One row per dive ≥ 0 with a `Wave` of `slen` ≥ 1, in read order. Values from
 | `qc_reasons` | string | the dive's `qc_reasons` and the float-level codes `hs_jump`, `hs_jump_minor`, `float_hv`, in table order, joined with `;`; `""` when none. Since 2026-11-20. |
 | `fe_hz` | float | Hz, true accelerometer sample rate: `fbase` / `fdiv` when the per-dive file has them, else `fsam`, halved when the upper half of `raw_Szz_g` is all zero and the lower half is not (every-other-bin firmware, [xmessage-format.md](xmessage-format.md) C.3.8). Since 2026-11-05. |
 
-Spectra that the float-level checks flag `bad` or `probably bad` (for example `hs_jump`) are rejected here (`WaveQcReject`, since 2026-11-20): `mwd`, the periods and `swh` are `null`, and their rows of `_wave_spectra` have `null` displacement spectra, coefficients and angles; the acceleration spectra and `qc_flag`/`qc_reasons` are kept. The per-dive file keeps its values. The `hs_jump` neighbours are taken from the per-dive results, before this rejection, so it does not change the neighbours' tests.
+Spectra that the float-level checks flag `bad` or `probably bad` (`hs_jump` until 2026-12-10; since then no float-level check sets these levels) are rejected here (`WaveQcReject`, since 2026-11-20): `mwd`, the periods and `swh` are `null`, and their rows of `_wave_spectra` have `null` displacement spectra, coefficients and angles; the acceleration spectra and `qc_flag`/`qc_reasons` are kept. The per-dive file keeps its values. The `hs_jump` neighbours are taken from the per-dive results, before this rejection, so it does not change the neighbours' tests.
 
 ### 4.19 `_wave_spectra`
 
