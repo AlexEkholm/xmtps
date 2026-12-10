@@ -14,6 +14,10 @@ Python tools:
   neighbours' median Hs outside [1/2.5, 2.5] (was `probably bad`, outside [1/2, 2]); `hs_jump_minor` is
   now `probably good`, for a ratio outside [1/1.65, 1.65] but inside [1/2.5, 2.5] (was `suspect`,
   inside [1/2, 2]). `hs_jump` spectra are no longer rejected. Not deployed.
+- New WIMS spectra check `steep` (suspect) in `Wave.PostProcess`: the mean square slope over Hm0, both
+  over 0.04-0.48 Hz, above 0.005 1/m (`WAVE_QC_MSS_HM0_MAX`). In the colocations, two thirds of these
+  spectra are off their reference Hm0 by more than a factor of 1.5, mostly reading too high in low seas;
+  95 of the good and probably good spectra of build 3459 exceed it. Not deployed.
 
 ## 2026-12-08
 

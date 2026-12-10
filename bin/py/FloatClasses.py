@@ -1339,7 +1339,7 @@ class Surface:
         del self.__dict__["dt"]
               
 # Quality levels of a wave spectrum, best first, and the reasons a spectrum is flagged, in the
-# order they are listed, with the level each sets. The first six are set per spectrum by
+# order they are listed, with the level each sets. The first seven are set per spectrum by
 # Wave.PostProcess(); hs_jump, hs_jump_minor and float_hv need the float's other spectra and are
 # set by xmtps-aggregate-json.py (WaveQcFloat).
 WAVE_QC_LEVELS = ['good', 'probably good', 'suspect', 'probably bad', 'bad']
@@ -1347,6 +1347,9 @@ WAVE_QC_LEVELS = ['good', 'probably good', 'suspect', 'probably bad', 'bad']
 WAVE_QC_LEVEL_ALIASES = {'ok': 'suspect'}
 # Longest peak period of a kept spectrum (s): longer peaks are mostly low-frequency noise (long_period)
 WAVE_QC_PEAK_PERIOD_MAX_S = 20.0
+# Largest mean square slope over Hm0 of a kept spectrum (1/m), both over 0.04-0.48 Hz (steep): above it
+# WIMS mostly reads too much short-period energy (since 2026-12-10)
+WAVE_QC_MSS_HM0_MAX = 0.005
 # Levels whose spectra are rejected: displacement spectra and wave parameters NaN (per dive in
 # Wave.PostProcess; for the float-level reasons in xmtps-aggregate-json.py, WaveQcReject)
 WAVE_QC_REJECT = ('bad', 'probably bad')
@@ -1362,6 +1365,7 @@ WAVE_QC_REASONS = {
     'lf_energy_minor':  'probably good',    # the same share in (0.15, 0.30]
     'no_horizontal':    'suspect',             # no horizontal spectra in 0.06-0.30 Hz (vertical only:
                                             # no directions)
+    'steep':            'suspect',          # mean square slope / Hm0 > WAVE_QC_MSS_HM0_MAX (since 2026-12-10)
     'hs_jump':          'suspect',          # Hs / median Hs of its neighbours outside [1/2.5, 2.5]
                                             # (probably bad outside [1/2, 2] until 2026-12-10)
     'hs_jump_minor':    'probably good',    # the same ratio outside [1/1.65, 1.65], inside [1/2.5, 2.5]
@@ -1620,7 +1624,10 @@ class Wave:
            the Szz energy in 0.04 to 0.48 Hz lies below 0.06 Hz, lf_energy_minor (probably good)
            if more than 0.15; long_period (probably bad) if the peak period of Szz (the bin of its
            maximum, as in step 8) is longer than WAVE_QC_PEAK_PERIOD_MAX_S (20 s); no_horizontal (suspect) if the horizontal acceleration spectra Sxx_g + Syy_g are
-           zero or NaN at every frequency in 0.06 to 0.30 Hz (vertical-only spectra). Reject the
+           zero or NaN at every frequency in 0.06 to 0.30 Hz (vertical-only spectra); steep (suspect)
+           if the mean square slope (the vertical acceleration spectrum in g^2/Hz after the
+           noise-floor mask and taper, the slope spectrum in deep water) over Hm0, both over 0.04
+           to 0.48 Hz, exceeds WAVE_QC_MSS_HM0_MAX (0.005 1/m). Reject the
            spectra flagged bad or probably bad (WAVE_QC_REJECT; set all displacement spectra to
            NaN).
         7. Compute the moments m0, m1, m2 of Szz (summed up to the first NaN bin) and the peak
@@ -1846,6 +1853,14 @@ class Wave:
                     reasons.append('lf_energy')
                 elif share > 0.15:
                     reasons.append('lf_energy_minor')
+
+            # Steep spectrum: mean square slope over Hm0, both over 0.04 to 0.48 Hz
+            if total > 0:
+                df_band = float(np.median(np.diff(freq)))
+                mss = np.nansum((self.Szz_g * weight)[band]) * df_band
+                hm0_band = 4 * math.sqrt(total * df_band)
+                if hm0_band > 0 and mss / hm0_band > WAVE_QC_MSS_HM0_MAX:
+                    reasons.append('steep')
 
             # Long peak period: the bin of the maximum of Szz (as period_peak, step 8) below
             # 1 / WAVE_QC_PEAK_PERIOD_MAX_S, mostly low-frequency noise rather than swell
