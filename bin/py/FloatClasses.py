@@ -1355,7 +1355,7 @@ WAVE_QC_REASONS = {
                                             # at the level given there; 'bad' is only the default
     'no_spectra':       'bad',              # no spectra (slen < 1)
     'lf_accel':         'bad',              # acceleration > 0.09 g^2/Hz at or below 0.05 Hz
-    'max_disp':         'bad',              # displacement > 300 m^2/Hz at or above freq_min, or Szz NaN
+    'max_disp':         'bad',              # displacement > 1000 m^2/Hz at or above freq_min, or Szz NaN
     'lf_energy':        'probably bad',     # low-frequency share of the Szz energy > 0.30
     'no_energy':        'probably bad',     # m0 of Szz not positive (spectra not otherwise rejected)
     'long_period':      'probably bad',     # peak period of Szz longer than WAVE_QC_PEAK_PERIOD_MAX_S
@@ -1614,7 +1614,7 @@ class Wave:
            0.05 Hz (low-frequency noise) (the check of 0.3 g^2/Hz anywhere, max_accel, was
            dropped on 2026-11-24: it rejected genuine hurricane swell peaks);
            max_disp (bad) if any displacement auto-spectrum at or above freq_min exceeds
-           300 m^2/Hz or the vertical one is NaN; lf_energy (probably bad) if more than 0.30 of
+           1000 m^2/Hz (300 until 2026-12-10) or the vertical one is NaN; lf_energy (probably bad) if more than 0.30 of
            the Szz energy in 0.04 to 0.48 Hz lies below 0.06 Hz, lf_energy_minor (probably good)
            if more than 0.15; long_period (probably bad) if the peak period of Szz (the bin of its
            maximum, as in step 8) is longer than WAVE_QC_PEAK_PERIOD_MAX_S (20 s); no_horizontal (suspect) if the horizontal acceleration spectra Sxx_g + Syy_g are
@@ -1641,7 +1641,7 @@ class Wave:
         9. Round everything and convert the arrays to lists for pickling.
 
         Args:
-            freq_min: lowest frequency, in Hz, used for the 300 m^2/Hz check and for mwd.
+            freq_min: lowest frequency, in Hz, used for the 1000 m^2/Hz check and for mwd.
             interpolate: if True, interpolate the spectra onto the fixed frequency grid.
             rolling_average: rolling average window, in bins; 1 or less for none (default 1).
             lat, lon, dt_epoch: position (decimal degrees) and time (seconds since epoch) of the
@@ -1660,7 +1660,7 @@ class Wave:
         # range checking
         
         zero_below_freq_min = False
-        spectra_max   = 300 # m^2/Hz
+        spectra_max   = 1000 # m^2/Hz (300 until 2026-12-10)
         
         # interpolation frequencies
         
