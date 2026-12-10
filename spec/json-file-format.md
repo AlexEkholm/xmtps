@@ -740,8 +740,8 @@ Quality reasons (`FloatClasses.WAVE_QC_REASONS`; frequencies on the `freq` grid)
 | `long_period` | the peak period of `Szz` (the bin of its maximum, as `period_peak`) > 20 s (`WAVE_QC_PEAK_PERIOD_MAX_S`); mostly low-frequency noise | probably bad (since 2026-11-24) |
 | `lf_energy_minor` | the same share as `lf_energy`, in (0.15, 0.30] | probably good |
 | `no_horizontal` | `Sxx_g` + `Syy_g` zero or `NaN` at every f in 0.06–0.30 Hz (vertical-only spectra, which some older floats report); no directions | suspect |
-| `hs_jump` | `swh` / median `swh` of its neighbours outside [1/2, 2] | probably bad |
-| `hs_jump_minor` | the same ratio outside [1/1.65, 1.65], inside [1/2, 2] | suspect |
+| `hs_jump` | `swh` / median `swh` of its neighbours outside [1/2.5, 2.5] | suspect (probably bad outside [1/2, 2] before 2026-12-10) |
+| `hs_jump_minor` | the same ratio outside [1/1.65, 1.65], inside [1/2.5, 2.5] | probably good (suspect before 2026-12-10) |
 | `float_hv` | the float's median H/V ratio, (`Sxx` + `Syy`) / `Szz` summed over 0.06–0.30 Hz, over its spectra not flagged bad, > 2; set on every spectrum of the float | suspect |
 
 The neighbours of `hs_jump` are up to 2 spectra before and 2 after, of the same float, not flagged bad (by hand or not), within ±2 days (times of the dives' surface fixes, `Dive.SurfaceFix`); the test runs only with at least 2 of them.

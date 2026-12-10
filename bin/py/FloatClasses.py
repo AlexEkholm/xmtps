@@ -1362,8 +1362,10 @@ WAVE_QC_REASONS = {
     'lf_energy_minor':  'probably good',    # the same share in (0.15, 0.30]
     'no_horizontal':    'suspect',             # no horizontal spectra in 0.06-0.30 Hz (vertical only:
                                             # no directions)
-    'hs_jump':          'probably bad',     # Hs / median Hs of its neighbours outside [1/2, 2]
-    'hs_jump_minor':    'suspect',             # the same ratio outside [1/1.65, 1.65]
+    'hs_jump':          'suspect',          # Hs / median Hs of its neighbours outside [1/2.5, 2.5]
+                                            # (probably bad outside [1/2, 2] until 2026-12-10)
+    'hs_jump_minor':    'probably good',    # the same ratio outside [1/1.65, 1.65], inside [1/2.5, 2.5]
+                                            # (suspect until 2026-12-10)
     'float_hv':         'suspect',             # the float's median H/V ratio > 2
 }
 

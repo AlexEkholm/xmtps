@@ -3,6 +3,18 @@
 Changes to XMTPS, its Python tools and its documentation, newest first. See
 [README.md](README.md) for how the current version works.
 
+## 2026-12-10
+
+Python tools:
+
+- WIMS spectra displacement-out-of-range check (`max_disp`): threshold 1000 m^2/Hz (was 300). Every
+  spectrum above 300 m^2/Hz is also flagged bad by `lf_accel`, so no spectrum is readmitted; at 1000
+  m^2/Hz the check flags 5 of the 17,198 spectra instead of 68. Build 3461; not deployed.
+- WIMS spectra Hs jump checks (`WaveQcFloat`): `hs_jump` is now `suspect`, for a ratio to the
+  neighbours' median Hs outside [1/2.5, 2.5] (was `probably bad`, outside [1/2, 2]); `hs_jump_minor` is
+  now `probably good`, for a ratio outside [1/1.65, 1.65] but inside [1/2.5, 2.5] (was `suspect`,
+  inside [1/2, 2]). `hs_jump` spectra are no longer rejected. Not deployed.
+
 ## 2026-12-08
 
 Python tools:
