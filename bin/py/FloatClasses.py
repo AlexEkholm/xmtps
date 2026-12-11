@@ -1682,9 +1682,10 @@ class Wave:
         # (A-DWSD of the LDL Lowell data sets) colocations, without the drifter reports with LDL wave
         # quality flags 3 to 10, in the same or adjacent storm octant on the same side of the storm
         # track (or both outside the storms), with only the spectra flagged good or probably good
-        # (build 3464 flags, no 3-point smoothing, including wave_qc_manual.csv), storm center on the
-        # spline (fit RMS 0.039). [0.02864, 0.08942] (build 3458 flags) until 2026-12-10.
-        ccoef = [0.03159, 0.08485]
+        # (build 3465 flags, no 3-point smoothing, including wave_qc_manual.csv with the manual flags
+        # of 2026-12-11), storm center on the spline (fit RMS 0.039). [0.03159, 0.08485] (build 3464
+        # flags) on 2026-12-10, [0.02864, 0.08942] (build 3458 flags) until 2026-12-10.
+        ccoef = [0.02971, 0.08757]
     
         # spectra peak
         peak_zz  = 0

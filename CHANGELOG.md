@@ -3,6 +3,15 @@
 Changes to XMTPS, its Python tools and its documentation, newest first. See
 [README.md](README.md) for how the current version works.
 
+## 2026-12-11
+
+Python tools:
+
+- WIMS spectra low-frequency correction refitted after the manual flags of 2026-12-11 (probably bad: 9453
+  dives 92, 109, 148; 9291 dives 224, 235, 238, 239, 277; Hs outliers) with the build 3465 quality flags:
+  [f0, w] = [0.02971, 0.08757] Hz (was [0.03159, 0.08485] Hz), RMS 0.039, from 792 Erin NDBC 41047, 812
+  Erin A-DWSD and 8750 Lowell A-DWSD pairs. Build 3466; the WIMS floats were reprocessed.
+
 ## 2026-12-10
 
 Python tools:
