@@ -49,7 +49,7 @@ code { font-size: 12px; background: #f4f4f4; padding: 0 3px; }
 <p class="lead">How the float pages' energy plots and the <a href="energy.html">battery and energy page</a>
 estimate the energy each float has used, and how many cycles it has left. The model adds up, dive by
 dive, the energy of every part of the float's cycle from its engineering data and the parts' datasheets.
-It was checked against the 92 floats that ran out of battery, which also gave the controller drain and the
+It was checked against the 93 floats that ran out of battery, which also gave the controller drain and the
 usable share of a pack.</p>
 
 <p class="toc">Contents: <a href="#cycle">Energy of a cycle</a> &middot; <a href="#packs">Battery packs</a> &middot;
@@ -60,18 +60,19 @@ usable share of a pack.</p>
 
 <h2 id="summary">Summary</h2>
 <ul>
-  <li><b>92 of 252 floats that stopped reporting died of battery depletion</b>, judged by a collapse of the
-    pump battery voltage at the end of their record, usually over the last 14&ndash;24% of their dives.</li>
+  <li><b>93 of 257 floats that stopped reporting died of battery depletion</b>, judged by a collapse of the
+    pump battery voltage at the end of their record, usually over the last 14&ndash;26% of their dives.</li>
   <li><b>The model accounts for 55&ndash;100% of the nominal pack energy in every group but two.</b> The RBR
     ALTO 11150 used 99% of its 6.7&nbsp;MJ, the Micro-ALTOs 97% and the 15.4&nbsp;V SBE ALTOs 89%; the ALAMOs
-    55&ndash;73% of their 1.1&ndash;2.5&nbsp;MJ; the ALTOs on VOP11 boards 63&ndash;67% (about 80% with the
-    board's diode loss). No float is clearly above nominal (highest: 9301, 101%).</li>
-  <li><b>On long missions the controller drain is the largest use</b>: 66&ndash;68% of an SBE ALTO's lifetime
-    energy. A Bluetooth power fault on boards built before mid-2022 adds about 15&nbsp;mW to the 20&nbsp;mW
-    baseline.</li>
+    55&ndash;73% of their 1.1&ndash;2.5&nbsp;MJ; the ALTOs on VOP11 boards 64&ndash;69% (80&ndash;86% with the
+    board's diode loss). Two floats end above nominal, both within the drain's uncertainty: the alkaline ALAMO 9167
+    (106%) and 9301 (101%).</li>
+  <li><b>On long missions the controller drain is the largest use</b>: 65&ndash;69% of an SBE ALTO's lifetime
+    energy. A Bluetooth power fault on boards built before mid-2022 adds about 18&nbsp;mW to the 20&nbsp;mW
+    baseline (the model takes 15&nbsp;mW).</li>
   <li><b>The cycles a float has left can be estimated only roughly</b> (<a href="#prediction">below</a>): the
     estimate is unbiased for normal floats and about three quarters end inside its range, but only about half
-    within &plusmn;30%. A falling pump voltage warned of the end a median 60 dives ahead.</li>
+    within &plusmn;30%. A falling pump voltage warned of the end a median 64 dives ahead.</li>
 </ul>
 
 <h2 id="cycle">Energy of a cycle</h2>
@@ -140,7 +141,7 @@ how many cycles the float has left on its current mission:</p>
   <li><b>Energy of a cycle</b>: the median energy per cycle (without storage) over the last 10 dives, so a
     change of mission shows after a few dives; the cycle length is their median too.</li>
   <li><b>Usable energy</b>: 68% of the pack's nominal energy, with a range of 50&ndash;95%. The floats that ran
-    out of battery used 50&ndash;95% of nominal, median about 67%. Backtested on 92 of them, 50/68/95% removes
+    out of battery used 50&ndash;95% of nominal, median about 67%. Backtested on 88 of them, 50/68/95% removes
     the bias of 65/80/95% (which predicted 1.4&ndash;1.9 times the cycles they had left) and puts about three
     quarters of the floats inside the range.</li>
   <li><b>Controller uncertainty</b>: the range also moves each cycle's controller energy by &plusmn;30%: the
@@ -148,58 +149,65 @@ how many cycles the float has left on its current mission:</p>
   <li><b>Cycles left</b> = (usable energy &minus; energy used so far, storage included) / energy of a cycle;
     <b>time left</b> = cycles left &times; cycle length.</li>
   <li><b>Falling pump voltage</b>: a float is flagged when the highest oil-pump voltage of 3 dives in a row is
-    below 95% of its median over dives 1&ndash;10. On the floats that ran out of battery it came a median 60
-    dives, 16% of their dives, before the end, and caught the abrupt failures the energy estimate misses.
+    below 95% of its median over dives 1&ndash;10. On the floats that ran out of battery it came a median 64
+    dives, 17% of their dives, before the end, and caught the abrupt failures the energy estimate misses.
     Depletion does not always show a gradual fall first: some floats dropped within one or two dives.</li>
 </ul>
 <p>The battery and energy page colors an expected time left under 0.25, 0.5 and 1 year, a pack used past 95%
 and 68%, and a falling pump voltage.</p>
 
 <h2 id="prediction">How well the cycles left can be predicted</h2>
-<p>The estimate was recomputed after every dive of the 92 floats that ran out of battery and compared with
+<p>The estimate was recomputed after every dive of the 88 floats that ran out of battery with a known pack and
+enough dives (9113 left out) and compared with
 the dives each actually made afterwards. The table gives the median of predicted / actual cycles left, and the
 share of floats whose actual count fell inside the estimate's range. &ldquo;Normal&rdquo; leaves out the
-September 2020 batch, the redeployed ALAMOs and the ungrouped floats (68 floats).</p>
+September 2020 batch, the redeployed ALAMOs and the ungrouped floats (65 floats).</p>
 <div class="tw"><table>
-  <tr><th>Point in the float's life</th><th class="r">Usable 65/80/95%, all 92</th><th class="r">Usable 50/68/95%, all 92</th><th class="r">Usable 50/68/95%, normal</th></tr>
-  <tr><td>25%</td><td class="r">1.47, 47%</td><td class="r">1.21, 57%</td><td class="r">1.05, 71%</td></tr>
-  <tr><td>50%</td><td class="r">1.57, 50%</td><td class="r">1.19, 65%</td><td class="r">1.02, 78%</td></tr>
-  <tr><td>75%</td><td class="r">1.92, 48%</td><td class="r">1.23, 64%</td><td class="r">1.01, 79%</td></tr>
-  <tr><td>90%</td><td class="r">3.31, 47%</td><td class="r">1.56, 68%</td><td class="r">0.93, 85%</td></tr>
+  <tr><th>Point in the float's life</th><th class="r">Usable 65/80/95%, all 88</th><th class="r">Usable 50/68/95%, all 88</th><th class="r">Usable 50/68/95%, normal</th></tr>
+  <tr><td>25%</td><td class="r">1.46, 48%</td><td class="r">1.20, 58%</td><td class="r">1.04, 71%</td></tr>
+  <tr><td>50%</td><td class="r">1.52, 55%</td><td class="r">1.16, 69%</td><td class="r">1.01, 82%</td></tr>
+  <tr><td>75%</td><td class="r">1.82, 49%</td><td class="r">1.17, 65%</td><td class="r">0.96, 78%</td></tr>
+  <tr><td>90%</td><td class="r">3.06, 49%</td><td class="r">1.41, 69%</td><td class="r">0.89, 85%</td></tr>
 </table></div>
 <ul>
   <li><b>The first calibration over-predicted.</b> Taking 80% of nominal as usable (range 65&ndash;95%), the
-    estimate gave 1.5&ndash;3.3 times the cycles the floats had left, more the closer they came to the end,
+    estimate gave 1.5&ndash;3.1 times the cycles the floats had left, more the closer they came to the end,
     because they died at a median of about 67%. The pages now take 68% (range 50&ndash;95%), which removes the
     bias for normal floats and puts about three quarters of them inside the range.</li>
-  <li><b>The count is uncertain even so.</b> Only 41&ndash;56% of the normal floats' estimates fall within
-    &plusmn;30% of the actual count through mid-life, because floats die anywhere between about 50 and 99% of
+  <li><b>The count is uncertain even so.</b> Only 52&ndash;55% of the normal floats' estimates fall within
+    &plusmn;30% of the actual count through mid-life (38% at three quarters), because floats die anywhere between about 50 and 99% of
     nominal; late in life the estimate is mostly the gap between that share and what has been used. The range,
     not the central number, is the honest answer.</li>
   <li><b>Anomalies cannot be predicted from energy.</b> The September 2020 batch, the redeployed packs and some
     alkaline packs died at 18&ndash;40% of nominal, and the estimate over-predicts them several times over.</li>
-  <li><b>A falling pump voltage is the better warning.</b> The flag caught 90 of the 92 depleted floats, a median
-    60 dives (16% of their dives) before the end, the anomalies included. Using it to shorten the count did not
+  <li><b>A falling pump voltage is the better warning.</b> The flag caught 91 of the 93 depleted floats, a median
+    64 dives (17% of their dives) before the end, the anomalies included. Using it to shorten the count did not
     make the count more accurate for normal floats (it under-predicted late in life), so the pages keep the
-    energy estimate and mark the flag on the plot. Of the 28 floats reporting in November 2026, 3 were flagged.</li>
+    energy estimate and mark the flag on the plot. Of the 31 Tadiran floats that reported in the 30 days to
+    15 December 2026, 5 are flagged: 9281, 9305, 9308, 11151 and 11341.</li>
 </ul>
 
 <h2 id="depleted">Floats that ran out of battery</h2>
 <p><b>Depletion.</b> A float counts as depleted when it has not reported for over 60 days, made at least 10
 dives, and on its last dive its highest oil-pump battery voltage (measured under load) was below 80% of its
 median over dives 1&ndash;10. Most depleted floats show the shape of a lithium pack: flat, then a decline over
-the last 14&ndash;24% of the dives (median 17%; Figure 2). Three (10111, 11015, 9174) dropped within one or two
-dives. 9095 and 9115 died within three weeks at 2&ndash;7% of their packs, more like failures than depletion.</p>
+the last 14&ndash;26% of the dives (median 17%; Figure 2). Three (10111, 11015, 9174) dropped within one or two
+dives. 9095 and 9115 died within three weeks at 2&ndash;7% of their packs, more like failures than depletion.
+9404 (an alkaline pack's voltage) ran down over 130 dives, but the model has no pack for it. 9032 passes the
+test but is left out: its first-generation firmware reports the pump voltage in 0.1&nbsp;V, so the low reading on
+its last dive is a glitch and its pump energy is taken about ten times too high.</p>
 <p><b>Field resets.</b> The deployment date is the float's first dive. Fourteen depleted floats were restarted in
 the field, which sends a new startup message mid-mission; for four of them (9113, 9223, 9226, 9245) the restart
-also reset the dive counter, and the model now keeps their drain before the reset.</p>
+also reset the dive counter, and the model now keeps their drain before the reset. The reprocessing of 12&ndash;13
+November 2026 lost 9113's dives before its restart and the startup voltage of 9045, 9046 and 9245 from their
+energy files; the report carries their earlier values over.</p>
 <figure>
   <img src="energy-model/fig3_voltage_over_life.png" alt="Highest pump voltage per dive over the float's life" loading="lazy">
   <figcaption>Figure 2. Highest pump voltage per dive, as a share of the early-life value, against the share of
   the float's dives completed. Thin lines are single floats, thick lines group medians.</figcaption>
 </figure>
-<p>The floats are grouped by type, pack and deployment batch (years are first-dive years). Eight depleted
-floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 11143, 11146).</p>
+<p>The floats are grouped by type, pack and deployment batch (years are first-dive years). Nine depleted
+floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 9404, 11143, 11146).</p>
 <div class="tw"><table>
   <caption>Battery groups. Startup voltage from the BIT before the first dive.</caption>
   <tr><th>Group</th><th>Floats</th><th>Pack in the model</th><th>Startup voltage</th></tr>
@@ -213,8 +221,8 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 11143, 11146).</p>
         <tr><td>ALAMO Saft, 2017&ndash;2018</td><td>9103, 9107, 9109, 9152</td><td>Saft</td><td>13.7&ndash;14.3&nbsp;V</td></tr>
         <tr><td>ALAMO alkaline, 2018&ndash;2021</td><td>9165, 9167, 9174, 9223, 9226, 9276</td><td>alkaline</td><td>10.3&ndash;12.9&nbsp;V</td></tr>
         <tr><td>ALAMO Tadiran, VOP11, 2018&ndash;2019</td><td>9179, 9181, 9207</td><td>Tadiran</td><td>12.6&ndash;12.8&nbsp;V</td></tr>
-        <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td>9097, 9101, 9105, 9112&ndash;9114</td><td>Saft or Tadiran</td><td>14.1&ndash;15.2&nbsp;V</td></tr>
-        <tr><td>ALAMO RBR, 2020&ndash;2024</td><td>9245, 9280, 9282, 9283, 9290, 9300, 9301, 9322&ndash;9324, 9327</td><td>Tadiran</td><td>14.9&ndash;15.5&nbsp;V</td></tr>
+        <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td>9097, 9101, 9105, 9112&ndash;9114</td><td>Saft or Tadiran</td><td>13.7&ndash;15.2&nbsp;V</td></tr>
+        <tr><td>ALAMO RBR, 2020&ndash;2024</td><td>9245, 9280, 9282, 9283, 9290, 9300, 9301, 9322&ndash;9324, 9327</td><td>Tadiran</td><td>15.2&ndash;15.5&nbsp;V</td></tr>
         <tr><td>ALAMO RBR, Sept. 2020 batch</td><td>9246, 9248, 9249, 9265&ndash;9267, 9269&ndash;9271, 9273</td><td>Tadiran</td><td>14.9&ndash;15.1&nbsp;V</td></tr>
         <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td>9292, 9296, 9302, 9309</td><td>Tadiran</td><td>15.1&ndash;15.3&nbsp;V</td></tr>
 </table></div>
@@ -222,34 +230,34 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 11143, 11146).</p>
   <caption>Estimated lifetime energy by group. Per-dive terms: pumps, CTD, Iridium, GPS, WIMS and MAPLe; the
   full estimate adds the controller drain and self-discharge.</caption>
   <tr><th>Group</th><th class="r">Floats</th><th class="r">Lifetime (d)</th><th>Pack (nominal)</th><th class="r">Per-dive terms</th><th>Full estimate, mean (range)</th><th>Share of nominal</th></tr>
-        <tr><td>ALTO SBE, VOP11, 2017&ndash;2018</td><td class="r">8</td><td class="r">616&ndash;1,085</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.27&nbsp;MJ</td><td>4.22&nbsp;MJ (3.10&ndash;5.06)</td><td>63&nbsp;% (46&ndash;76)</td></tr>
-        <tr><td>ALTO SBE 12.4&nbsp;V, VOP11, 2018&ndash;2021</td><td class="r">11</td><td class="r">690&ndash;1,074</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.22&nbsp;MJ</td><td>4.50&nbsp;MJ (3.40&ndash;4.73)</td><td>67&nbsp;% (51&ndash;71)</td></tr>
-        <tr><td>ALTO SBE 15.4&nbsp;V, 2019&ndash;2021</td><td class="r">6</td><td class="r">1,273&ndash;1,385</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.66&nbsp;MJ</td><td>5.94&nbsp;MJ (5.60&ndash;6.28)</td><td>89&nbsp;% (84&ndash;94)</td></tr>
-        <tr><td>ALTO RBR, 2022</td><td class="r">1</td><td class="r">1,360</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">2.12&nbsp;MJ</td><td>6.64&nbsp;MJ</td><td>99&nbsp;%</td></tr>
-        <tr><td>ALTO SBE, fixed board, short-cycle, 2022</td><td class="r">2</td><td class="r">741&ndash;1,065</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">3.26&nbsp;MJ</td><td>4.99&nbsp;MJ (4.16&ndash;5.82)</td><td>74&nbsp;% (62&ndash;87)</td></tr>
-        <tr><td>Micro-ALTO, 2023</td><td class="r">2</td><td class="r">97&ndash;107</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">6.26&nbsp;MJ</td><td>6.51&nbsp;MJ (6.48&ndash;6.55)</td><td>97&nbsp;% (97&ndash;98)</td></tr>
-        <tr><td>ALAMO, 2015&ndash;2016</td><td class="r">10</td><td class="r">169&ndash;554</td><td>Saft, 2.4&nbsp;MJ</td><td class="r">0.94&nbsp;MJ</td><td>1.73&nbsp;MJ (1.46&ndash;2.27)</td><td>72&nbsp;% (61&ndash;95)</td></tr>
-        <tr><td>ALAMO Saft, 2017&ndash;2018</td><td class="r">4</td><td class="r">51&ndash;123</td><td>Saft, 2.4&nbsp;MJ</td><td class="r">1.33&nbsp;MJ</td><td>1.55&nbsp;MJ (1.13&ndash;1.74)</td><td>65&nbsp;% (47&ndash;73)</td></tr>
-        <tr><td>ALAMO alkaline, 2018&ndash;2021</td><td class="r">6</td><td class="r">23&ndash;237</td><td>alkaline, 1.1&nbsp;MJ</td><td class="r">0.19&nbsp;MJ</td><td>0.62&nbsp;MJ (0.23&ndash;1.03)</td><td>56&nbsp;% (21&ndash;93)</td></tr>
-        <tr><td>ALAMO Tadiran, VOP11, 2018&ndash;2019</td><td class="r">3</td><td class="r">89&ndash;396</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.56&nbsp;MJ</td><td>1.47&nbsp;MJ (1.42&ndash;1.54)</td><td>58&nbsp;% (56&ndash;61)</td></tr>
-        <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td class="r">6</td><td class="r">14&ndash;223</td><td>Saft or Tadiran, 2.4&ndash;2.5&nbsp;MJ</td><td class="r">0.72&nbsp;MJ</td><td>0.94&nbsp;MJ (0.49&ndash;1.78)</td><td>38&nbsp;% (20&ndash;70)</td></tr>
-        <tr><td>ALAMO RBR, 2020&ndash;2024</td><td class="r">11</td><td class="r">72&ndash;445</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">1.31&nbsp;MJ</td><td>1.85&nbsp;MJ (1.45&ndash;2.54)</td><td>73&nbsp;% (58&ndash;101)</td></tr>
-        <tr><td>ALAMO RBR, Sept. 2020 batch</td><td class="r">10</td><td class="r">17&ndash;36</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.36&nbsp;MJ</td><td>0.45&nbsp;MJ (0.37&ndash;0.53)</td><td>18&nbsp;% (15&ndash;21)</td></tr>
-        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td class="r">4</td><td class="r">79&ndash;377</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.93&nbsp;MJ</td><td>1.38&nbsp;MJ (0.41&ndash;1.79)</td><td>55&nbsp;% (16&ndash;71)</td></tr>
+        <tr><td>ALTO SBE, VOP11, 2017&ndash;2018</td><td class="r">8</td><td class="r">616&ndash;1,085</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.30&nbsp;MJ</td><td>4.26&nbsp;MJ (3.11&ndash;5.07)</td><td>64&nbsp;% (46&ndash;76)</td></tr>
+        <tr><td>ALTO SBE 12.4&nbsp;V, VOP11, 2018&ndash;2021</td><td class="r">11</td><td class="r">691&ndash;1,074</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.23&nbsp;MJ</td><td>4.64&nbsp;MJ (4.46&ndash;4.86)</td><td>69&nbsp;% (67&ndash;73)</td></tr>
+        <tr><td>ALTO SBE 15.4&nbsp;V, 2019&ndash;2021</td><td class="r">6</td><td class="r">1,274&ndash;1,385</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">1.67&nbsp;MJ</td><td>5.94&nbsp;MJ (5.61&ndash;6.30)</td><td>89&nbsp;% (84&ndash;94)</td></tr>
+        <tr><td>ALTO RBR, 2022</td><td class="r">1</td><td class="r">1,360</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">2.13&nbsp;MJ</td><td>6.65&nbsp;MJ</td><td>99&nbsp;%</td></tr>
+        <tr><td>ALTO SBE, fixed board, short-cycle, 2022</td><td class="r">2</td><td class="r">742&ndash;1,065</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">3.95&nbsp;MJ</td><td>5.68&nbsp;MJ (5.05&ndash;6.31)</td><td>85&nbsp;% (75&ndash;94)</td></tr>
+        <tr><td>Micro-ALTO, 2023</td><td class="r">2</td><td class="r">97&ndash;107</td><td>Tadiran, 6.7&nbsp;MJ</td><td class="r">6.27&nbsp;MJ</td><td>6.52&nbsp;MJ (6.49&ndash;6.56)</td><td>97&nbsp;% (97&ndash;98)</td></tr>
+        <tr><td>ALAMO, 2015&ndash;2016</td><td class="r">10</td><td class="r">169&ndash;512</td><td>Saft, 2.4&nbsp;MJ</td><td class="r">0.94&nbsp;MJ</td><td>1.74&nbsp;MJ (1.47&ndash;2.27)</td><td>73&nbsp;% (61&ndash;95)</td></tr>
+        <tr><td>ALAMO Saft, 2017&ndash;2018</td><td class="r">4</td><td class="r">51&ndash;123</td><td>Saft, 2.4&nbsp;MJ</td><td class="r">1.36&nbsp;MJ</td><td>1.58&nbsp;MJ (1.26&ndash;1.75)</td><td>66&nbsp;% (53&ndash;73)</td></tr>
+        <tr><td>ALAMO alkaline, 2018&ndash;2021</td><td class="r">6</td><td class="r">24&ndash;237</td><td>alkaline, 1.1&nbsp;MJ</td><td class="r">0.23&nbsp;MJ</td><td>0.65&nbsp;MJ (0.24&ndash;1.17)</td><td>59&nbsp;% (21&ndash;106)</td></tr>
+        <tr><td>ALAMO Tadiran, VOP11, 2018&ndash;2019</td><td class="r">3</td><td class="r">90&ndash;395</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.68&nbsp;MJ</td><td>1.59&nbsp;MJ (1.58&ndash;1.61)</td><td>63&nbsp;% (63&ndash;64)</td></tr>
+        <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td class="r">6</td><td class="r">14&ndash;223</td><td>Saft or Tadiran, 2.4&ndash;2.5&nbsp;MJ</td><td class="r">0.81&nbsp;MJ</td><td>0.98&nbsp;MJ (0.57&ndash;1.78)</td><td>44&nbsp;% (24&ndash;71)</td></tr>
+        <tr><td>ALAMO RBR, 2020&ndash;2024</td><td class="r">11</td><td class="r">73&ndash;445</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">1.31&nbsp;MJ</td><td>1.86&nbsp;MJ (1.46&ndash;2.56)</td><td>73&nbsp;% (58&ndash;101)</td></tr>
+        <tr><td>ALAMO RBR, Sept. 2020 batch</td><td class="r">10</td><td class="r">17&ndash;36</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.37&nbsp;MJ</td><td>0.46&nbsp;MJ (0.37&ndash;0.53)</td><td>18&nbsp;% (15&ndash;21)</td></tr>
+        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td class="r">4</td><td class="r">79&ndash;377</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.94&nbsp;MJ</td><td>1.39&nbsp;MJ (0.42&ndash;1.77)</td><td>55&nbsp;% (17&ndash;70)</td></tr>
 </table></div>
 <ul>
-  <li><b>The estimate closes on the pack energy.</b> Groups with one mission and pack agree closely (spread 4%
-    for the 15.4&nbsp;V ALTOs), and most end at 55&ndash;100% of nominal, as packs that lose capacity at pump
+  <li><b>The estimate closes on the pack energy.</b> Groups with one mission and pack agree closely (spread 2.6%
+    for the 12.4&nbsp;V and 3.5% for the 15.4&nbsp;V ALTOs), and most end at 50&ndash;100% of nominal, as packs that lose capacity at pump
     currents and in the cold should. The agreement is partly built in, because the drain was estimated from
     these floats.</li>
-  <li><b>Long missions spend most on the controller</b> (Figure 3): 66&ndash;68% on the SBE ALTOs and 62% on
+  <li><b>Long missions spend most on the controller</b> (Figure 3): 65&ndash;69% on the SBE ALTOs and 64% on
     the RBR ALTO 11150, then the oil pump (12&ndash;15%) and CTD (12&ndash;13%).</li>
-  <li><b>Short cycles spend most on the oil pump</b>: 68% on the Micro-ALTOs (plus 6% on the MAPLe), 57% on the
-    short-cycle SBE ALTOs and 42&ndash;52% on the RBR and Saft ALAMOs, with Iridium at 7&ndash;18%.</li>
-  <li><b>WIMS costs little</b>: the 27 depleted ALAMOs that ran it spent a median 1.3% of their energy on it (at
+  <li><b>Short cycles spend most on the oil pump</b>: 68% on the Micro-ALTOs (plus 6% on the MAPLe), 50% on the
+    short-cycle SBE ALTOs and 42&ndash;51% on the RBR and Saft ALAMOs, with Iridium at 7&ndash;18%.</li>
+  <li><b>WIMS costs little</b>: the 26 depleted ALAMOs that ran it spent a median 1.2% of their energy on it (at
     most 2.1%).</li>
-  <li><b>Some groups end low</b>: alkaline ALAMOs 56% (21&ndash;93%), Tadiran ALAMOs on VOP11 boards 58%, and
-    redeployed ALAMOs 38%, whose packs had already aged or been used.</li>
+  <li><b>Some groups end low</b>: alkaline ALAMOs 59% (21&ndash;106%), Tadiran ALAMOs on VOP11 boards 63%, and
+    redeployed ALAMOs 44%, whose packs had already aged or been used.</li>
 </ul>
 <figure>
   <img src="energy-model/fig4_energy_split.png" alt="Share of the estimated lifetime energy by component, per group" loading="lazy">
@@ -267,15 +275,15 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 11143, 11146).</p>
   <tr><td>Oil pump</td><td>12&ndash;68%</td><td>Measured voltage &times; current &times; time</td><td>Groups with one mission agree to a few %</td><td>A few %</td></tr>
   <tr><td>Internal resistance, other loads</td><td>&ndash;</td><td>Oil pump only (0&ndash;3%)</td><td>&ndash;</td><td>Under 1&ndash;2%</td></tr>
   <tr><td>Air pump</td><td>0&ndash;14%</td><td>Current &times; run time &times; pump voltage</td><td>None</td><td>About 10%</td></tr>
-  <tr><td>CTD, SBE 41CP</td><td>12&ndash;27%</td><td>22&nbsp;mA at 12&nbsp;V; 2.5&nbsp;s pump time a spot sample</td><td>Sea-Bird reference; Martini et al. (2019)</td><td>5&ndash;10% (20% spot)</td></tr>
+  <tr><td>CTD, SBE 41CP</td><td>12&ndash;28%</td><td>22&nbsp;mA at 12&nbsp;V; 2.5&nbsp;s pump time a spot sample</td><td>Sea-Bird reference; Martini et al. (2019)</td><td>5&ndash;10% (20% spot)</td></tr>
   <tr><td>CTD, RBR argo<sup>3</sup></td><td>up to 5%</td><td>24&nbsp;mJ a sample</td><td>RBR datasheet</td><td>About 10%</td></tr>
   <tr><td>Iridium</td><td>2&ndash;18%</td><td>0.95&nbsp;W over the session</td><td>9602 guide: up to 1.0&nbsp;W</td><td>About 20%</td></tr>
   <tr><td>GPS, WIMS</td><td>under 2%</td><td>Datasheet and manual powers</td><td>&ndash;</td><td>Small</td></tr>
   <tr><td>MAPLe</td><td>6% (Micro-ALTOs)</td><td>0.3&nbsp;W over each ascent</td><td>At most 0.5&ndash;0.8&nbsp;W</td><td>About &plusmn;50%</td></tr>
-  <tr><td>Controller</td><td>3&ndash;68%</td><td>20&nbsp;mW, 35&nbsp;mW with the fault</td><td>Depleted floats; manufacturer's 2&nbsp;mA</td><td>About &plusmn;30%</td></tr>
+  <tr><td>Controller</td><td>3&ndash;69%</td><td>20&nbsp;mW, 35&nbsp;mW with the fault</td><td>Depleted floats; manufacturer's 2&nbsp;mA</td><td>About &plusmn;30%</td></tr>
   <tr><td>Self-discharge</td><td>0&ndash;5%</td><td>1% a year lithium, 3% alkaline</td><td>Datasheets</td><td>Small</td></tr>
 </table></div>
-<p>The spread within a group bounds the random error: 2.5&ndash;4% for groups with one mission and pack,
+<p>The spread within a group bounds the random error: 2.6&ndash;3.5% for groups with one mission and pack,
 15&ndash;30% for mixed missions. The main systematic uncertainty is the controller drain: &plusmn;30% moves an
 SBE ALTO's total by about 20%, an ALAMO's by under 8%. Regulator losses for the modem and GPS are not counted
 and may add a few percent.</p>
@@ -284,16 +292,16 @@ and may add a few percent.</p>
 <p>Sea-Bird SBE 41/41CP datasheet and hardware reference; Martini, Murphy, Schmitt and Larson (2019),
 J. Atmos. Oceanic Technol., doi:<a href="https://doi.org/10.1175/JTECH-D-18-0050.1">10.1175/JTECH-D-18-0050.1</a>;
 RBR argo<sup>3</sup> datasheet; Iridium 9602 SBD Transceiver Developers Guide rev. 5; u-blox NEO-M8 datasheet;
-WIMS user manual rev. 3.22; Saft LS 26500 datasheet; Tadiran TLP-83121/D and TLP-82121 test summaries; Tadiran
+WIMS user manual rev. 3.28; Saft LS 26500 datasheet; Tadiran TLP-83121/D and TLP-82121 test summaries; Tadiran
 HLC-1550A datasheet; Duracell Procell PC1300 and PC1400 datasheets; Jayne et al. (2022), J. Atmos. Oceanic
 Technol. 39, 491&ndash;502, doi:<a href="https://doi.org/10.1175/JTECH-D-21-0046.1">10.1175/JTECH-D-21-0046.1</a>;
 Jayne and Bogue (2017), Oceanography 30(2); WHOI float records and manufacturer correspondence. The model is
 <code>EnergyEstimates</code> in <code>xmtps-aggregate-json.py</code> and <code>EnergyModel.py</code> in the
 <a href="https://github.com/AlexEkholm/xmtps">XMTPS repository</a>; this page summarizes the report
 <a href="energy-depletion-report.pdf"><i>Energy use of ALAMO/ALTO floats that ran out of battery</i></a> (A. Ekholm,
-November 2026, PDF).</p>
+December 2026, PDF; first version November 2026).</p>
 
-<div id="foot"><span>ALAMO/ALTO float energy model, November 2026.</span><img src="../img/flying-pig.png" alt="" style="height: 20px; width: auto;"></div>
+<div id="foot"><span>ALAMO/ALTO float energy model, December 2026.</span><img src="../img/flying-pig.png" alt="" style="height: 20px; width: auto;"></div>
 
 </div>
 </div>
