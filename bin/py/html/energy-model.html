@@ -49,7 +49,7 @@ code { font-size: 12px; background: #f4f4f4; padding: 0 3px; }
 <p class="lead">How the float pages' energy plots and the <a href="energy.html">battery and energy page</a>
 estimate the energy each float has used, and how many cycles it has left. The model adds up, dive by
 dive, the energy of every part of the float's cycle from its engineering data and the parts' datasheets.
-It was checked against the 93 floats that ran out of battery, which also gave the controller drain and the
+It was checked against the 95 floats that ran out of battery, which also gave the controller drain and the
 usable share of a pack.</p>
 
 <p class="toc">Contents: <a href="#cycle">Energy of a cycle</a> &middot; <a href="#packs">Battery packs</a> &middot;
@@ -60,11 +60,11 @@ usable share of a pack.</p>
 
 <h2 id="summary">Summary</h2>
 <ul>
-  <li><b>93 of 257 floats that stopped reporting died of battery depletion</b>, judged by a collapse of the
+  <li><b>95 of 256 floats that stopped reporting died of battery depletion</b>, judged by a collapse of the
     pump battery voltage at the end of their record, usually over the last 14&ndash;26% of their dives.</li>
   <li><b>The model accounts for 55&ndash;100% of the nominal pack energy in every group but two.</b> The RBR
     ALTO 11150 used 99% of its 6.7&nbsp;MJ, the Micro-ALTOs 97% and the 15.4&nbsp;V SBE ALTOs 89%; the ALAMOs
-    55&ndash;73% of their 1.1&ndash;2.5&nbsp;MJ; the ALTOs on VOP11 boards 64&ndash;69% (80&ndash;86% with the
+    56&ndash;73% of their 1.1&ndash;2.5&nbsp;MJ; the ALTOs on VOP11 boards 64&ndash;69% (80&ndash;86% with the
     board's diode loss). Two floats end above nominal, both within the drain's uncertainty: the alkaline ALAMO 9167
     (106%) and 9301 (101%).</li>
   <li><b>On long missions the controller drain is the largest use</b>: 65&ndash;69% of an SBE ALTO's lifetime
@@ -141,7 +141,7 @@ how many cycles the float has left on its current mission:</p>
   <li><b>Energy of a cycle</b>: the median energy per cycle (without storage) over the last 10 dives, so a
     change of mission shows after a few dives; the cycle length is their median too.</li>
   <li><b>Usable energy</b>: 68% of the pack's nominal energy, with a range of 50&ndash;95%. The floats that ran
-    out of battery used 50&ndash;95% of nominal, median about 67%. Backtested on 88 of them, 50/68/95% removes
+    out of battery used 50&ndash;95% of nominal, median about 67%. Backtested on 93 of them, 50/68/95% removes
     the bias of 65/80/95% (which predicted 1.4&ndash;1.9 times the cycles they had left) and puts about three
     quarters of the floats inside the range.</li>
   <li><b>Controller uncertainty</b>: the range also moves each cycle's controller energy by &plusmn;30%: the
@@ -157,34 +157,34 @@ how many cycles the float has left on its current mission:</p>
 and 68%, and a falling pump voltage.</p>
 
 <h2 id="prediction">How well the cycles left can be predicted</h2>
-<p>The estimate was recomputed after every dive of the 88 floats that ran out of battery with a known pack and
+<p>The estimate was recomputed after every dive of the 93 floats that ran out of battery with a known pack and
 enough dives (9113 left out) and compared with
 the dives each actually made afterwards. The table gives the median of predicted / actual cycles left, and the
 share of floats whose actual count fell inside the estimate's range. &ldquo;Normal&rdquo; leaves out the
-September 2020 batch, the redeployed ALAMOs and the ungrouped floats (65 floats).</p>
+September 2020 batch, the redeployed ALAMOs and the ungrouped floats (69 floats).</p>
 <div class="tw"><table>
-  <tr><th>Point in the float's life</th><th class="r">Usable 65/80/95%, all 88</th><th class="r">Usable 50/68/95%, all 88</th><th class="r">Usable 50/68/95%, normal</th></tr>
-  <tr><td>25%</td><td class="r">1.46, 48%</td><td class="r">1.20, 58%</td><td class="r">1.04, 71%</td></tr>
-  <tr><td>50%</td><td class="r">1.52, 55%</td><td class="r">1.16, 69%</td><td class="r">1.01, 82%</td></tr>
-  <tr><td>75%</td><td class="r">1.82, 49%</td><td class="r">1.17, 65%</td><td class="r">0.96, 78%</td></tr>
-  <tr><td>90%</td><td class="r">3.06, 49%</td><td class="r">1.41, 69%</td><td class="r">0.89, 85%</td></tr>
+  <tr><th>Point in the float's life</th><th class="r">Usable 65/80/95%, all 93</th><th class="r">Usable 50/68/95%, all 93</th><th class="r">Usable 50/68/95%, normal</th></tr>
+  <tr><td>25%</td><td class="r">1.47, 47%</td><td class="r">1.21, 57%</td><td class="r">1.05, 70%</td></tr>
+  <tr><td>50%</td><td class="r">1.55, 55%</td><td class="r">1.17, 69%</td><td class="r">1.01, 81%</td></tr>
+  <tr><td>75%</td><td class="r">1.81, 49%</td><td class="r">1.16, 66%</td><td class="r">0.96, 80%</td></tr>
+  <tr><td>90%</td><td class="r">3.08, 49%</td><td class="r">1.34, 70%</td><td class="r">0.89, 86%</td></tr>
 </table></div>
 <ul>
   <li><b>The first calibration over-predicted.</b> Taking 80% of nominal as usable (range 65&ndash;95%), the
     estimate gave 1.5&ndash;3.1 times the cycles the floats had left, more the closer they came to the end,
     because they died at a median of about 67%. The pages now take 68% (range 50&ndash;95%), which removes the
     bias for normal floats and puts about three quarters of them inside the range.</li>
-  <li><b>The count is uncertain even so.</b> Only 52&ndash;55% of the normal floats' estimates fall within
-    &plusmn;30% of the actual count through mid-life (38% at three quarters), because floats die anywhere between about 50 and 99% of
+  <li><b>The count is uncertain even so.</b> Only 54&ndash;55% of the normal floats' estimates fall within
+    &plusmn;30% of the actual count through mid-life (39% at three quarters), because floats die anywhere between about 50 and 99% of
     nominal; late in life the estimate is mostly the gap between that share and what has been used. The range,
     not the central number, is the honest answer.</li>
   <li><b>Anomalies cannot be predicted from energy.</b> The September 2020 batch, the redeployed packs and some
     alkaline packs died at 18&ndash;40% of nominal, and the estimate over-predicts them several times over.</li>
-  <li><b>A falling pump voltage is the better warning.</b> The flag caught 91 of the 93 depleted floats, a median
+  <li><b>A falling pump voltage is the better warning.</b> The flag caught 92 of the 95 depleted floats, a median
     64 dives (17% of their dives) before the end, the anomalies included. Using it to shorten the count did not
     make the count more accurate for normal floats (it under-predicted late in life), so the pages keep the
     energy estimate and mark the flag on the plot. Of the 31 Tadiran floats that reported in the 30 days to
-    15 December 2026, 5 are flagged: 9281, 9305, 9308, 11151 and 11341.</li>
+    24 December 2026, 5 are flagged: 9281, 9305, 9308, 11151 and 11341.</li>
 </ul>
 
 <h2 id="depleted">Floats that ran out of battery</h2>
@@ -192,15 +192,14 @@ September 2020 batch, the redeployed ALAMOs and the ungrouped floats (65 floats)
 dives, and on its last dive its highest oil-pump battery voltage (measured under load) was below 80% of its
 median over dives 1&ndash;10. Most depleted floats show the shape of a lithium pack: flat, then a decline over
 the last 14&ndash;26% of the dives (median 17%; Figure 2). Three (10111, 11015, 9174) dropped within one or two
-dives. 9095 and 9115 died within three weeks at 2&ndash;7% of their packs, more like failures than depletion.
-9404 (an alkaline pack's voltage) ran down over 130 dives, but the model has no pack for it. 9032 passes the
-test but is left out: its first-generation firmware reports the pump voltage in 0.1&nbsp;V, so the low reading on
-its last dive is a glitch and its pump energy is taken about ten times too high.</p>
+dives. 9095 and 9115 died within three weeks at 2&ndash;7% of their packs, more like failures than depletion;
+so did 9032 (2014), whose pump voltage held at 12.2&nbsp;V for 267 dives and read 6.9&nbsp;V on its last, at 31%
+of its Saft pack. 9404 (an alkaline pack's voltage) ran down over 130 dives, but the model has no pack for it.</p>
 <p><b>Field resets.</b> The deployment date is the float's first dive. Fourteen depleted floats were restarted in
 the field, which sends a new startup message mid-mission; for four of them (9113, 9223, 9226, 9245) the restart
 also reset the dive counter, and the model now keeps their drain before the reset. The reprocessing of 12&ndash;13
-November 2026 lost 9113's dives before its restart and the startup voltage of 9045, 9046 and 9245 from their
-energy files; the report carries their earlier values over.</p>
+November 2026 lost 9113's dives before its restart from its energy file; the report carries its earlier values
+over.</p>
 <figure>
   <img src="energy-model/fig3_voltage_over_life.png" alt="Highest pump voltage per dive over the float's life" loading="lazy">
   <figcaption>Figure 2. Highest pump voltage per dive, as a share of the early-life value, against the share of
@@ -224,7 +223,7 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 9404, 11143, 11146).</p
         <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td>9097, 9101, 9105, 9112&ndash;9114</td><td>Saft or Tadiran</td><td>13.7&ndash;15.2&nbsp;V</td></tr>
         <tr><td>ALAMO RBR, 2020&ndash;2024</td><td>9245, 9280, 9282, 9283, 9290, 9300, 9301, 9322&ndash;9324, 9327</td><td>Tadiran</td><td>15.2&ndash;15.5&nbsp;V</td></tr>
         <tr><td>ALAMO RBR, Sept. 2020 batch</td><td>9246, 9248, 9249, 9265&ndash;9267, 9269&ndash;9271, 9273</td><td>Tadiran</td><td>14.9&ndash;15.1&nbsp;V</td></tr>
-        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td>9292, 9296, 9302, 9309</td><td>Tadiran</td><td>15.1&ndash;15.3&nbsp;V</td></tr>
+        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td>9292, 9296, 9302, 9303, 9309</td><td>Tadiran</td><td>15.1&ndash;15.3&nbsp;V</td></tr>
 </table></div>
 <div class="tw"><table>
   <caption>Estimated lifetime energy by group. Per-dive terms: pumps, CTD, Iridium, GPS, WIMS and MAPLe; the
@@ -243,7 +242,7 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 9404, 11143, 11146).</p
         <tr><td>ALAMO redeployed, 2019&ndash;2022</td><td class="r">6</td><td class="r">14&ndash;223</td><td>Saft or Tadiran, 2.4&ndash;2.5&nbsp;MJ</td><td class="r">0.81&nbsp;MJ</td><td>0.98&nbsp;MJ (0.57&ndash;1.78)</td><td>44&nbsp;% (24&ndash;71)</td></tr>
         <tr><td>ALAMO RBR, 2020&ndash;2024</td><td class="r">11</td><td class="r">73&ndash;445</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">1.31&nbsp;MJ</td><td>1.86&nbsp;MJ (1.46&ndash;2.56)</td><td>73&nbsp;% (58&ndash;101)</td></tr>
         <tr><td>ALAMO RBR, Sept. 2020 batch</td><td class="r">10</td><td class="r">17&ndash;36</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.37&nbsp;MJ</td><td>0.46&nbsp;MJ (0.37&ndash;0.53)</td><td>18&nbsp;% (15&ndash;21)</td></tr>
-        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td class="r">4</td><td class="r">79&ndash;377</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.94&nbsp;MJ</td><td>1.39&nbsp;MJ (0.42&ndash;1.77)</td><td>55&nbsp;% (17&ndash;70)</td></tr>
+        <tr><td>ALAMO RBR with WIMS, 2024&ndash;2025</td><td class="r">5</td><td class="r">79&ndash;427</td><td>Tadiran, 2.5&nbsp;MJ</td><td class="r">0.89&nbsp;MJ</td><td>1.42&nbsp;MJ (0.42&ndash;1.77)</td><td>56&nbsp;% (17&ndash;70)</td></tr>
 </table></div>
 <ul>
   <li><b>The estimate closes on the pack energy.</b> Groups with one mission and pack agree closely (spread 2.6%
@@ -253,8 +252,8 @@ floats fit no group (9095, 9115, 9119, 9132, 9239, 9288, 9404, 11143, 11146).</p
   <li><b>Long missions spend most on the controller</b> (Figure 3): 65&ndash;69% on the SBE ALTOs and 64% on
     the RBR ALTO 11150, then the oil pump (12&ndash;15%) and CTD (12&ndash;13%).</li>
   <li><b>Short cycles spend most on the oil pump</b>: 68% on the Micro-ALTOs (plus 6% on the MAPLe), 50% on the
-    short-cycle SBE ALTOs and 42&ndash;51% on the RBR and Saft ALAMOs, with Iridium at 7&ndash;18%.</li>
-  <li><b>WIMS costs little</b>: the 26 depleted ALAMOs that ran it spent a median 1.2% of their energy on it (at
+    short-cycle SBE ALTOs and 41&ndash;51% on the RBR and Saft ALAMOs, with Iridium at 7&ndash;18%.</li>
+  <li><b>WIMS costs little</b>: the 27 depleted ALAMOs that ran it spent a median 1.2% of their energy on it (at
     most 2.1%).</li>
   <li><b>Some groups end low</b>: alkaline ALAMOs 59% (21&ndash;106%), Tadiran ALAMOs on VOP11 boards 63%, and
     redeployed ALAMOs 44%, whose packs had already aged or been used.</li>
