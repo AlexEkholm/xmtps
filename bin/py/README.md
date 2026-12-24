@@ -123,7 +123,7 @@ It activates the virtual environment and then, forever:
 2. **Converts each float** in the background, at most `MAX_PROC` at a time:
 
    ```
-   xmtps-list2json.py -v -i"$DLIST/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+.txt" \
+   xmtps-list2json.py -v -i"$DLIST/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+(_[0-9]{8}T[0-9]{6})?.txt" \
        -x"/\..*" -o"$DJSON" "$DLIST/<sn>"
    xmtps-aggregate-json.py -v -i"$DJSON/[0-9]+/dives/[0-9]+_-?[0-9]+.json" \
        -o"$DJSON" -p"$DPLOT" "$DJSON/<sn>/dives"
@@ -205,11 +205,11 @@ Examples:
 
 ```
 # Convert the listings of float 9308 that are new or changed
-xmtps-list2json.py -v -i "/data1/alamo/data/list/[0-9]+/lis[0-9]+-(-?)[0-9]+.txt" -x "/\..*" \
+xmtps-list2json.py -v -i "/data1/alamo/data/list/[0-9]+/lis[0-9]+-(-?)[0-9]+(_[0-9]{8}T[0-9]{6})?.txt" -x "/\..*" \
     -o /data1/alamo/data/json /data1/alamo/data/list/9308
 
 # Rewrite every dive JSON file of all floats, e.g. after changing FloatClasses.py
-xmtps-list2json.py -q -f -r -i "/lis[0-9]+-(-?)[0-9]+.txt$" -x "/\..*" \
+xmtps-list2json.py -q -f -r -i "/lis[0-9]+-(-?)[0-9]+(_[0-9]{8}T[0-9]{6})?.txt$" -x "/\..*" \
     -o /data1/alamo/data/json /data1/alamo/data/list
 ```
 

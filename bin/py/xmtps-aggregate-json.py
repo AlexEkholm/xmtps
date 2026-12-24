@@ -73,6 +73,7 @@ from yattag import Doc
 # local
 from FloatClasses import DateTime, Dive, File, Float, Gps, CompositePosition, PositionVector, Sbd
 from FloatClasses import FieldResetDives, ReadLaunchTimes, WaveQcFlag, WaveQcSort, WaveQcWorst, WAVE_QC_REJECT
+from FloatClasses import StartupSessions
 from EnergyModel import (ENERGY_COMPONENTS, ENERGY_PIE_ONLY, ENERGY_SECONDS_PER_YEAR, ENERGY_USABLE_FRACTION,
                          ENERGY_CONTROLLER_UNCERTAINTY, ENERGY_REMAINING_RECENT_DIVES,
                          ENERGY_VOLTAGE_FALL_FRACTION, PumpVoltageFallDive, RemainingCycles)
@@ -754,6 +755,58 @@ def WaveQcReject(df_wave, df_wave_spectra):
                 df_wave_spectra.loc[srows, c] = np.nan
     return dives
 
+# The JSON file of an earlier startup session, <serial>_<dive>_<YYYYMMDD>T<HHMMSS>.json
+# (xmtps-list2json.py JsonFileName)
+STARTUP_SESSION_JSON = re.compile(r'/\d+_-\d+_\d{8}T\d{6}\.json$')
+
+def FirstPositiveDiveEpoch(dives):
+    """Return the earliest SBD message time of the dives numbered 0 or more, or None."""
+    t = [ s.dt_epoch for d in dives if d.dive_num >= 0 for s in getattr(d, 'sbd', []) if s.dt_epoch > 0 ]
+    return min(t) if t else None
+
+def EarlierStartupVoltage(float_aggregate_data):
+    """Return the BIT voltage of the latest earlier startup session (summary startup_sessions)
+    that is not a reset in the field, received before the first positive dive's first message
+    (the 'sbd' aggregate), with a voltage of 5-30 V; None if there is none."""
+    sessions = float_aggregate_data.get('summary', {}).get('startup_sessions', [])
+    t_dive = None
+    df = float_aggregate_data.get('sbd')
+    if isinstance(df, pd.DataFrame) and len(df):
+        t = df[['dive', 'dt_epoch']].apply(pd.to_numeric, errors='coerce').dropna()
+        t = t[(t['dive'] > 0) & (t['dt_epoch'] > 0)]
+        t_dive = t['dt_epoch'].min() if len(t) else None
+    v = None
+    for s in sessions:
+        if s.get('field_reset') or s.get('battery_start_v') is None:
+            continue
+        if t_dive is not None and s['dt_epoch'] > t_dive:
+            continue
+        if 5 < s['battery_start_v'] < 30:
+            v = float(s['battery_start_v'])
+    return v
+
+def StartupFromSessions(float_data, summary):
+    """Set the summary's startup SBD message and GPS fix from the latest earlier startup session
+    that is not a reset in the field and came before the first dive numbered 0 or more: its latest
+    message and its latest valid fix. Unchanged if there is none."""
+    resets = set(s['session'] for s in summary.get('startup_sessions', []) if s['field_reset'])
+    t_dive = FirstPositiveDiveEpoch(float_data.dives)
+    best = None
+    for d in getattr(float_data, 'startup_sessions', []):
+        if (getattr(d, 'startup_session', '') or '') in resets:
+            continue
+        t = [ s for s in getattr(d, 'sbd', []) if s.dt_epoch > 0 ]
+        if not t or (t_dive is not None and min(s.dt_epoch for s in t) > t_dive):
+            continue
+        last = max(t, key=lambda s: s.dt_epoch)
+        if best is None or last.dt_epoch > best[0].dt_epoch:
+            fixes = [ g for g in getattr(d, 'gps', []) if g.dt_epoch > 0 ]
+            best = (last, max(fixes, key=lambda g: g.dt_epoch) if fixes else None)
+    if best:
+        summary['startup']['sbd'] = best[0]
+        if best[1] is not None:
+            summary['startup']['gps'] = best[1]
+
 def EnergyEstimates(float_aggregate_data, float_id=None):
     """Return the float's estimated energy use per dive (the 'energy' aggregate), in J.
 
@@ -990,6 +1043,13 @@ def EnergyEstimates(float_aggregate_data, float_id=None):
                     if chemistry(v[dive]) != chemistry(start_v):
                         break
                     pack_dive = dive
+    if not np.isfinite(start_v):
+        # no startup voltage outside the resets in the field (only the latest session of each
+        # startup dive number is among the dives): that of the latest earlier session that is
+        # not a reset, before the first dive (StartupSessions); the battery age is unchanged
+        sv = EarlierStartupVoltage(float_aggregate_data)
+        if sv is not None:
+            start_v = sv
     pack_type, pack_wh, pack_rate = '', np.nan, np.nan
     if np.isfinite(start_v) or override:
         # an override also applies when no startup voltage was received
@@ -1480,6 +1540,11 @@ def AggregateDiveData():
                 float_aggregate_data['summary']['field_resets'] = [
                     dict(dive = int(n), dt_epoch = int(t), dt_str = DateTime().dt_from_epoch(t).dt_str)
                     for n, t in sorted(field_resets.items(), key=lambda x: x[1]) ]
+                # Earlier sessions of the startup dive numbers (dated listings): their time, BIT
+                # voltage and whether each is a reset in the field; used only when the latest
+                # sessions leave no startup (summary startup) or no startup voltage (energy)
+                float_aggregate_data['summary']['startup_sessions'] = StartupSessions(
+                    getattr(float_data, 'startup_sessions', []), float_data.dives, launch_epoch)
                 if field_resets:
                     logger.info('Float {}: startup dive(s) {} are resets in the field (after launch {})'.format(
                         float_id, ', '.join(str(n) for n in sorted(field_resets, reverse=True)),
@@ -2752,6 +2817,15 @@ def AggregateDiveData():
                         raise Exception(errstr)
                     logger.error('{} ({}: {})'.format(errstr, type(exc).__name__, exc))
 
+                # No startup outside the resets in the field (their latest sessions are resets): the
+                # startup is the latest earlier session that is not one, before the first dive
+                try:
+                    if float_aggregate_data['summary']['startup']['sbd'].dt_epoch == -1:
+                        StartupFromSessions(float_data, float_aggregate_data['summary'])
+                except Exception as exc:
+                    logger.error('Failed to take the startup of float {} from its earlier sessions ({}: {})'.format(
+                        float_id, type(exc).__name__, exc))
+
                 # Estimated energy use per dive (needs the cycle timings)
 
                 try:
@@ -2844,8 +2918,10 @@ def ProcessDirectory(dpath):
             
         logger.debug('Processing directory: ' + dpath + ' ...')
             
-        # Process files and subdirectories and generate file list
+        # Process files and subdirectories and generate file list; the JSON files of earlier
+        # startup sessions (STARTUP_SESSION_JSON) are collected apart, whatever -i says
         file_list = [] 
+        session_list = []
         for child in sorted(os.listdir(dpath)):
         
             fpath_child = re.sub('\\\\', '/', os.path.join(dpath, child))
@@ -2880,6 +2956,10 @@ def ProcessDirectory(dpath):
                 logger.warning('Not file or directory: ' + fpath_child)
                 continue
             
+            if STARTUP_SESSION_JSON.search(fpath_child):
+                session_list.append(fpath_child)
+                continue
+
             # Check inclusions
             if args.include is not None and len(args.include):
                 include = False
@@ -2914,7 +2994,7 @@ def ProcessDirectory(dpath):
                     raise Exception('Failed to read file: ' + fpath_lproc)
                     
                 # Check if any files are newer
-                for fpath_child in file_list:
+                for fpath_child in file_list + session_list:
                     if os.path.getmtime(fpath_child) > lproc:
                         process_files = True
                         break
@@ -2951,6 +3031,13 @@ def ProcessDirectory(dpath):
                 if hasattr(args, 'halt') and args.halt:
                     raise Exception(errstr)
                 logger.error('{} ({}: {})'.format(errstr, type(exc).__name__, exc))
+
+        # Earlier startup sessions, if the directory's dives were read
+        if file_list:
+            for file in session_list:
+                new_lproc = ProcessJsonListingFile(file, startup_session=True)
+                if new_lproc is not None and new_lproc > lproc:
+                    lproc = new_lproc
             
         # Queue the lastprocessed file; it is written once the aggregate and plot files have been
         # written, so a failed or interrupted run is retried on the next run.
@@ -2990,8 +3077,12 @@ def WriteLastProcessedFiles():
                 raise Exception(errstr)
             logger.error('{} ({}: {})'.format(errstr, type(exc).__name__, exc))
 
-def ProcessJsonListingFile(fpath):
+def ProcessJsonListingFile(fpath, startup_session=False):
     """Read one per-dive JSON file and add its Dive object to float_map.
+
+    With startup_session, the file is an earlier startup session's (STARTUP_SESSION_JSON): it is
+    read whatever the -i regexes say, and its Dive goes to the Float's startup_sessions, not its
+    dives (it is used only by StartupSessions).
 
     Skips the file if it doesn't exist, doesn't match an --include (-i) regex, or has a json_vers
     other than JSON_VERSION. Records the path (with the --strip-path, -S, regex removed) in
@@ -3022,7 +3113,7 @@ def ProcessJsonListingFile(fpath):
             return None
         
         # Check inclusions:
-        if args.include is not None and len(args.include):
+        if args.include is not None and len(args.include) and not startup_session:
             include = False
             for re_include in args.include:
                 if re.search(re_include, fpath):
@@ -3075,6 +3166,11 @@ def ProcessJsonListingFile(fpath):
         
         if not dive_data.id.whoi in float_map:
             float_map[dive_data.id.whoi] = Float(dive_data.id)
+        if startup_session:
+            if not hasattr(float_map[dive_data.id.whoi], 'startup_sessions'):
+                float_map[dive_data.id.whoi].startup_sessions = []
+            float_map[dive_data.id.whoi].startup_sessions.append(dive_data)
+            return os.path.getmtime(fpath)
         float_map[dive_data.id.whoi].dives.append(dive_data)
         float_map[dive_data.id.whoi].id.dac = dive_data.id.dac
         float_map[dive_data.id.whoi].id.wmo = dive_data.id.wmo
@@ -9042,22 +9138,27 @@ def WritePumpPlots(float_id, float_aggregate_data, dpath_float, dives, max_dive)
             
             # Calculate data ranges
             
+            # percentiles of a column's valid values; None (autorange) when it has none, as the
+            # voltage, power and energy of a float that never sends a voltage (9035, 9036)
+            def Pct(col, q):
+                v = df_dives[col][~df_dives[col].isna()].values
+                return np.percentile(v, q).astype(np.double) if len(v) else None
             rng = dict(
-                curr   = np.array([0, np.percentile(df_dives['curr'][~df_dives['curr'].isna()].values, [99])[0]]).astype(np.double),
+                curr   = None if Pct('curr', [99]) is None else np.array([0, Pct('curr', [99])[0]]).astype(np.double),
                 pres   = np.array([np.max(df_dives['pres'][~df_dives['pres'].isna()].values), -10]).astype(np.double),
-                time   = np.percentile(df_dives['time'][~df_dives['time'].isna()].values, [1,99]).astype(np.double),
-                volt   = np.percentile(df_dives['volt'][~df_dives['volt'].isna()].values, [0,100]).astype(np.double),
-                power   = np.percentile(df_dives['power'][~df_dives['power'].isna()].values, [1,99]).astype(np.double),
-                energy   = np.array([0, np.percentile(df_dives['energy'][~df_dives['energy'].isna()].values, [99])[0]]).astype(np.double),
+                time   = Pct('time', [1,99]),
+                volt   = Pct('volt', [0,100]),
+                power  = Pct('power', [1,99]),
+                energy = None if Pct('energy', [99]) is None else np.array([0, Pct('energy', [99])[0]]).astype(np.double),
                 num = np.array([0, np.max(df_dives_gb.count()['pres']) ]),
-                # volt   = np.array([0, np.max(df_dives['volt'][~df_dives['volt'].isna()].values)]),
                 )
             
+            pad = lambda r, d, n: None if r is None else np.round(r + d, n)
             rng['pres']   = np.round(rng['pres']   + [10.00, 0.00], 0)
-            rng['volt']   = np.round(rng['volt']   + [-0.20, 0.20], 1)
-            rng['curr']   = np.round(rng['curr']   + [ 0.00, 0.20], 2)
-            rng['power']  = np.round(rng['power']  + [-1.00, 1.00], 1)
-            rng['energy'] = np.round(rng['energy'] + [ 0.00,  200], 0)
+            rng['volt']   = pad(rng['volt'],   [-0.20, 0.20], 1)
+            rng['curr']   = pad(rng['curr'],   [ 0.00, 0.20], 2)
+            rng['power']  = pad(rng['power'],  [-1.00, 1.00], 1)
+            rng['energy'] = pad(rng['energy'], [ 0.00,  200], 0)
             rng['num']    = np.round(rng['num']    + [-1.00, 1.00], 0)
             # Fixed ranges from the whole float (None: no data, the axis stays on autorange)
             rng['vac']        = PaddedRange(df_dives['vac'], decimals=1)

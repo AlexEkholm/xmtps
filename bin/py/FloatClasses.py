@@ -145,6 +145,47 @@ def FieldResetDives(dives, launch_epoch):
             out[dive_num] = t0
     return out
 
+def StartupSessions(sessions, dives, launch_epoch):
+    """Describe the earlier sessions of a float's startup dive numbers.
+
+    When a float is restarted, the decoder keeps each earlier startup session's listing under a
+    dated name (lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt; Dive.startup_session), and the dive's
+    own listing holds only the latest session. A session is a reset in the field by the rule of
+    FieldResetDives: its first SBD message more than FIELD_RESET_MIN_S after the launch time, with
+    a positive dive's message between the launch and it.
+
+    Args:
+        sessions: Dive objects of the earlier startup sessions.
+        dives: the float's other Dive objects (their positive dives' sbd messages are used).
+        launch_epoch: Launch time from the metadata (ReadLaunchTimes), or None.
+
+    Returns:
+        List of dicts in time order, one per session with an SBD message: dive, session (the
+        date-time string), dt_epoch and dt_str (its first SBD message), battery_start_v (BIT
+        voltage in V, or None) and field_reset (bool).
+    """
+    positive = sorted(s.dt_epoch for d in dives if d.dive_num >= 0
+                      for s in getattr(d, 'sbd', []) if s.dt_epoch > 0)
+    out = []
+    for d in sessions:
+        t = [ s.dt_epoch for s in getattr(d, 'sbd', []) if s.dt_epoch > 0 ]
+        if not t:
+            continue
+        t0 = min(t)
+        reset = (launch_epoch is not None and t0 > launch_epoch + FIELD_RESET_MIN_S
+                 and any(launch_epoch <= x < t0 for x in positive))
+        bit = getattr(getattr(d, 'engineering', None), 'bit', None)
+        v = getattr(bit, 'battery_start_v', None)
+        try:
+            v = float(v)
+            v = v if np.isfinite(v) else None
+        except (TypeError, ValueError):
+            v = None
+        out.append(dict(dive = int(d.dive_num), session = getattr(d, 'startup_session', None) or '',
+                        dt_epoch = int(t0), dt_str = DateTime().dt_from_epoch(t0).dt_str,
+                        battery_start_v = v, field_reset = bool(reset)))
+    return sorted(out, key=lambda x: x['dt_epoch'])
+
 def RollingAverage(array, N: int ):
     """Return the centerd N-point moving average of a 1-D array, rounded to 5 decimals.
 
@@ -649,6 +690,10 @@ class Dive:
                 the dive has no wave data.
             microstructure: MAPLe microstructure data of micro-ALTO floats (Microstructure), or
                 None; the attribute is deleted by PostProcess() if the dive has none.
+            startup_session: for the listing of an earlier session of a startup dive number
+                (lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt, kept by the decoder when a float is
+                restarted), its date-time string; None for every other listing. JSON files
+                written before 2026-12-24 have no such attribute.
         """
         self.json_vers   = json_vers
         self.id          = FloatId()
@@ -669,6 +714,7 @@ class Dive:
         self.surface     = Surface()
         self.wave        = None
         self.microstructure = None
+        self.startup_session = None
    
     def SurfaceFix(self):
         """Return the GPS fix of the surfacing that ends the dive, for the wave measurement.
@@ -1060,8 +1106,10 @@ class Float:
     """One float and its dives, as grouped by xmtps-aggregate-json.py."""
         
     def __init__(self, float_id = FloatId()):
-        """Initialize with the float's FloatId (id) and an empty list of Dive objects (dives)."""
+        """Initialize with the float's FloatId (id), an empty list of Dive objects (dives) and an
+        empty list of the Dive objects of earlier startup sessions (startup_sessions)."""
         self.dives = []
+        self.startup_sessions = []
         self.id = float_id
    
 class Gps(Position):
@@ -1170,6 +1218,21 @@ class Profile:
         self.saln_corr = self.saln_corr.tolist()
         self.dens   = self.dens.tolist()
         self.sigma0 = self.sigma0.tolist()
+
+# Pump-run battery voltages that are not in volts. No float battery reaches PUMP_VOLT_TENTHS[0]:
+# the first-generation ALAMO firmware 0x01086200 (9031, 9032) sends the voltage in 0.1 V (about
+# 122 for 12.2 V), and 0x01086100 (9035, 9036) sends 655.35, 0xFFFF / 100, for no voltage.
+PUMP_VOLT_TENTHS = (40.0, 200.0)
+PUMP_VOLT_FILL = 655.0
+
+def PumpVoltage(volt):
+    """Return a pmp line's battery voltage in V: tenths of a volt (PUMP_VOLT_TENTHS) divided by
+    10, the fill value (PUMP_VOLT_FILL and above) as NaN, anything else unchanged."""
+    if volt >= PUMP_VOLT_FILL:
+        return float('nan')
+    if PUMP_VOLT_TENTHS[0] <= volt < PUMP_VOLT_TENTHS[1]:
+        return volt / 10.0
+    return volt
 
 class Pump:
     """The oil pump runs of a dive (the listing's pmp lines), one list entry per run."""

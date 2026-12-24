@@ -3,6 +3,27 @@
 Changes to XMTPS, its Python tools and its documentation, newest first. See
 [README.md](README.md) for how the current version works.
 
+## 2026-12-24
+
+Python tools:
+
+- Earlier startup sessions are read again. Since 2026-11-05 the decoder keeps each earlier session of
+  a startup dive number in a dated listing (`lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt`), which
+  `xmtps-list2json.py` skipped, so the aggregates saw only each float's latest startup session. For a
+  float whose latest session is a reset in the field (9045, 9046, 9245) nothing was left: no startup
+  slot in the summary and no startup voltage, hence no pack and no nominal energy in `_energy`.
+  `xmtps-list2json.py` now converts the dated listings to `<serial>_<dive>_<YYYYMMDD>T<HHMMSS>.json`
+  (`JsonFileName`, `Dive.startup_session`); the `-i` pattern of `update-plots-service.sh` takes the
+  suffix. The aggregator reads them apart from the dives (`Float.startup_sessions`, whatever `-i`
+  says), lists them in `summary.startup_sessions` (`FloatClasses.StartupSessions`: time, BIT voltage,
+  field reset) and uses them only where the latest sessions leave nothing: the summary `startup` slot
+  (`StartupFromSessions`) and the startup voltage of the energy model (`EarlierStartupVoltage`). The
+  battery age is unchanged, so no other float's energy moves.
+- Pump-run battery voltage (`pmp` lines) of the first-generation ALAMOs (`FloatClasses.PumpVoltage`):
+  firmware 0x01086200 (9031, 9032) sends tenths of a volt (about 122 for 12.2 V), now divided by 10;
+  0x01086100 (9035, 9036) sends 655.35 (0xFFFF / 100) for no voltage, now `NaN`. Their pump power and
+  energy, the energy model's pump terms and the falling-voltage flag were 10 to 50 times too high.
+
 ## 2026-12-11
 
 Python tools:

@@ -15,7 +15,7 @@ include and -x exclude regular expressions. Unless -f is given, a listing is ski
 JSON file is newer than it, and with -s whenever its JSON file exists.
 
 Example:
-    xmtps-list2json.py -v -i"/data1/alamo/data/list/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+.txt" -x"/\\..*" -o/data1/alamo/data/json /data1/alamo/data/list/<id>
+    xmtps-list2json.py -v -i"/data1/alamo/data/list/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+(_[0-9]{8}T[0-9]{6})?.txt" -x"/\\..*" -o/data1/alamo/data/json /data1/alamo/data/list/<id>
 
 Author: aekholm
 """
@@ -39,6 +39,7 @@ import re
 # local
 from FloatClasses import DateTime, Dive, Drift, FloatId, Gps, Sbd, SbdSession, SbdType, Profile, Wave, Microstructure
 from FloatClasses import ReadWaveQcManual, WAVE_QC_MANUAL_FILE
+from FloatClasses import PumpVoltage
 import RhoLUT
 
 """
@@ -662,11 +663,10 @@ def ProcessListingFile(fpath_list):
             logger.error('Invalid path listing file: ' + fpath_list)
             return
         
-        # Skip the dated listings of earlier startup sessions (lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt):
-        # the dive's JSON comes from its latest session, the undated listing.
-        if re.fullmatch(r'lis\d+--\d+_\d{8}T\d{6}\.txt', os.path.basename(fpath_list)):
-            logger.debug('Ignoring listing of an earlier startup session: ' + fpath_list + ' ...')
-            return
+        # The dated listing of an earlier startup session (lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt)
+        # goes to its own JSON file (JsonFileName), which the aggregator reads only for the
+        # startup voltage and time; the dive's JSON comes from its latest session, the undated listing.
+        dive_data.startup_session = StartupSessionStamp(fpath_list)
 
         # Check inclusions
         if args.include is not None and len(args.include):
@@ -935,7 +935,7 @@ def ProcessListingFile(fpath_list):
                         dpath_float = re.sub('\\\\', '/', dpath_float)
                         dpath_dives = os.path.join(dpath_float, 'dives')
                         dpath_dives = re.sub('\\\\', '/', dpath_dives)
-                        fpath_json = os.path.join(dpath_dives, '{:04d}_{:04d}.json'.format(dive_data.id.whoi, dive_data.dive_num))
+                        fpath_json = os.path.join(dpath_dives, JsonFileName(dive_data))
                         fpath_json = re.sub('\\\\', '/', fpath_json)
                         
                         if not os.path.exists(fpath_json):
@@ -1084,7 +1084,8 @@ def ProcessListingFile(fpath_list):
                     
                     x = line.split();
                     
-                    v = float(x[7])
+                    # in V: 0.1 V and fill values of early firmware converted (PumpVoltage)
+                    v = PumpVoltage(float(x[7]))
                     i = float(x[8])
                     t = float(x[6])
                     # p = v * i
@@ -1394,8 +1395,23 @@ def ProcessListingFile(fpath_list):
     return
 
         
+def StartupSessionStamp(fpath_list):
+    """Return the date-time of an earlier startup session's listing,
+    lis<serial>-<dive>_<YYYYMMDD>T<HHMMSS>.txt (kept by the decoder when a float is restarted), or
+    None for any other listing file."""
+    m = re.fullmatch(r'lis\d+--\d+_(\d{8}T\d{6})\.txt', os.path.basename(fpath_list))
+    return m.group(1) if m else None
+
+def JsonFileName(dive_data):
+    """Return the name of a dive's JSON file: <serial>_<dive>.json, serial and dive number with
+    at least 4 digits, or <serial>_<dive>_<YYYYMMDD>T<HHMMSS>.json for an earlier startup session
+    (which the aggregator's usual -i pattern [0-9]+_-?[0-9]+.json does not match)."""
+    stamp = getattr(dive_data, 'startup_session', None)
+    name = '{:04d}_{:04d}'.format(dive_data.id.whoi, dive_data.dive_num)
+    return name + ('_' + stamp if stamp else '') + '.json'
+
 def WriteJsonDiveDataFile(dive_data):
-    """Write a Dive object to <output>/<serial>/dives/<serial>_<dive>.json with jsonpickle.
+    """Write a Dive object to <output>/<serial>/dives/<JsonFileName> with jsonpickle.
 
     The dives directory is created if it does not exist. The serial and dive number are formatted
     with at least 4 digits. Errors are logged, or raised with -H.
@@ -1457,7 +1473,7 @@ def WriteJsonDiveDataFile(dive_data):
                 logger.warning('Creating directory: \'' + dpath_dives + '\'')
                 os.makedirs(dpath_dives)
         
-        fname_json = '{:04d}_{:04d}.json'.format(whoi_id, dive)
+        fname_json = JsonFileName(dive_data)
         fpath_json = os.path.join(dpath_dives, fname_json)
         fpath_json = re.sub('\\\\', '/', fpath_json)
         

@@ -32,7 +32,7 @@ for id in `find /data1/alamo/data/list/ -cmin -14400 -type f | awk -F/ '{print $
     # run json and plot updates in background
     # NOPROF: older ALAMOs (9003-9079) without usable profile data, left out (checked 2026-11-05)
     (   source /data1/alamo/bin/py/.venv/bin/activate
-        /data1/alamo/bin/py/.venv/bin/python $DBIN/xmtps-list2json.py -v -i"$DLIST/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+.txt" -x"/\\..*" -x"$NOPROF" -o"$DJSON" "$DLIST/$id"
+        /data1/alamo/bin/py/.venv/bin/python $DBIN/xmtps-list2json.py -v -i"$DLIST/(90|91|92|93|94|10|11)[0-9]+/lis[0-9]+-(-?)[0-9]+(_[0-9]{8}T[0-9]{6})?.txt" -x"/\\..*" -x"$NOPROF" -o"$DJSON" "$DLIST/$id"
         /data1/alamo/bin/py/.venv/bin/python $DBIN/xmtps-aggregate-json.py -v -i"$DJSON/[0-9]+/dives/[0-9]+_-?[0-9]+.json" -o"$DJSON" -p"$DPLOT" "$DJSON/$id/dives" 
     ) &
 
